@@ -788,29 +788,24 @@
           </form>
         </div>
 
-        <!-- Authorized Admin Team Management (Cloud Firestore /admins) -->
+        <!-- Strict 2-Email Admin Access Policy -->
         <div class="card" style="max-width: 800px;">
           <div class="card-head">
-            <h2>Authorized Admin Team (Google Sign-In Access)</h2>
+            <h2>Authorized Admin Accounts (Strictly Locked to 2 Emails)</h2>
           </div>
-          <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 16px;">Super Admins (<strong>abhijeetyou98@gmail.com</strong> &amp; <strong>janyxeduhub@gmail.com</strong>) always have access. Add team members' Gmail addresses below so they can sign in and upload Drive links from their own devices.</p>
-          <form id="addAdminForm" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
-            <input type="email" id="newAdminEmail" class="form-control" placeholder="Enter team member's Gmail address" required style="flex: 1; min-width: 240px;">
-            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Grant Admin Access</button>
-          </form>
+          <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 16px;">Admin Portal access and Cloud Firestore write permissions are strictly locked to only these two verified Google accounts. All other personal emails are blocked automatically.</p>
           <div style="overflow-x: auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Email Address</th>
-                  <th>Added By</th>
-                  <th>Role</th>
-                  <th>Actions</th>
+                  <th>Authorized Email Address</th>
+                  <th>Scope</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody id="adminsTableBody">
-                <tr><td><strong>abhijeetyou98@gmail.com</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
-                <tr><td><strong>janyxeduhub@gmail.com</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
+              <tbody>
+                <tr><td><strong>janyxeduhub@gmail.com</strong></td><td>Full Admin Access (Materials, Leads, Tutors, Activities)</td><td><span class="badge badge-enrolled"><i class="fa-solid fa-lock"></i> Locked Authorized</span></td></tr>
+                <tr><td><strong>abhijeetyou98@gmail.com</strong></td><td>Full Admin Access (Materials, Leads, Tutors, Activities)</td><td><span class="badge badge-enrolled"><i class="fa-solid fa-lock"></i> Locked Authorized</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -956,8 +951,6 @@
     import {
       collection,
       doc,
-      getDoc,
-      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
@@ -967,13 +960,12 @@
       serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    const SUPER_ADMINS = ['abhijeetyou98@gmail.com', 'janyxeduhub@gmail.com'];
+    const AUTHORIZED_ADMINS = ['janyxeduhub@gmail.com', 'abhijeetyou98@gmail.com'];
     let currentAdminEmail = '';
     let currentLeads = [];
     let currentBooks = [];
     let currentActivities = [];
     let currentTutors = [];
-    let currentAdmins = [];
     let unsubscribers = [];
 
     function escapeHtml(str) {
@@ -1166,23 +1158,6 @@
         </tr>
       `).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px;">No tutors registered yet.</td></tr>';
 
-      // Render Admins Table
-      const adminsBody = document.getElementById('adminsTableBody');
-      const superRows = SUPER_ADMINS.map(em => `
-        <tr><td><strong>${escapeHtml(em)}</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
-      `).join('');
-      const dynamicRows = currentAdmins
-        .filter(a => !SUPER_ADMINS.includes((a.email || '').toLowerCase()))
-        .map(a => `
-          <tr>
-            <td><strong>${escapeHtml(a.email)}</strong></td>
-            <td>${escapeHtml(a.addedBy || 'Admin')}</td>
-            <td><span class="badge badge-contacted">Team Admin</span></td>
-            <td><button class="btn btn-danger" onclick="removeAdmin('${escapeHtml(a.id)}')" style="padding:4px 8px; font-size:11px;" title="Revoke"><i class="fa-solid fa-trash"></i></button></td>
-          </tr>
-        `).join('');
-      adminsBody.innerHTML = superRows + dynamicRows;
-
       checkLocalMigrationButton();
     }
 
@@ -1292,13 +1267,6 @@
       }
     };
 
-    window.removeAdmin = async (docId) => {
-      if (confirm(`Revoke admin access for ${docId}?`)) {
-        await deleteDoc(doc(db, 'admins', docId));
-        showToast('Admin access revoked');
-      }
-    };
-
     window.downloadBooksJSON = () => {
       const cleanBooks = currentBooks.map(({ id, title, board, grade, subject, link }) => ({ id, title, board, grade, subject, link }));
       const blob = new Blob([JSON.stringify(cleanBooks, null, 2)], { type: 'application/json' });
@@ -1391,23 +1359,6 @@
       }
     });
 
-    document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const em = document.getElementById('newAdminEmail').value.trim().toLowerCase();
-      if (!em || !em.includes('@')) return;
-      try {
-        await setDoc(doc(db, 'admins', em), {
-          email: em,
-          addedBy: currentAdminEmail.slice(0, 150),
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        showToast(`Admin access granted to ${em}`);
-      } catch (err) {
-        alert('Could not add admin: ' + err.message);
-      }
-    });
-
     document.getElementById('settingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
       showToast('Site information saved locally.');
@@ -1446,24 +1397,13 @@
         onSnapshot(query(collection(db, 'tutors'), orderBy('createdAt', 'desc')), snap => {
           currentTutors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAllTables();
-        }),
-        onSnapshot(collection(db, 'admins'), snap => {
-          currentAdmins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderAllTables();
         })
       );
     }
 
-    async function verifyIsAdmin(user) {
+    function verifyIsAdmin(user) {
       const em = (user.email || '').toLowerCase();
-      if (!user.emailVerified || !em) return false;
-      if (SUPER_ADMINS.includes(em)) return true;
-      try {
-        const snap = await getDoc(doc(db, 'admins', em));
-        return snap.exists();
-      } catch {
-        return false;
-      }
+      return Boolean(user.emailVerified && em && AUTHORIZED_ADMINS.includes(em));
     }
 
     loginBtn.addEventListener('click', async () => {
@@ -1501,14 +1441,14 @@
       }
 
       authStatus.textContent = `Verifying admin access for ${user.email}...`;
-      const allowed = await verifyIsAdmin(user);
+      const allowed = verifyIsAdmin(user);
       if (!allowed) {
         overlay.style.display = 'flex';
         loginBtn.style.display = 'none';
         switchWrap.style.display = 'block';
         authStatus.textContent = '';
         authError.style.display = 'block';
-        authError.innerHTML = `<strong>Access Denied:</strong> <code>${escapeHtml(user.email)}</code> is not listed as a JANYX Admin. Please sign in with <strong>abhijeetyou98@gmail.com</strong> or <strong>janyxeduhub@gmail.com</strong> (or ask an existing admin to add your email under Site Information).`;
+        authError.innerHTML = `<strong>Access Denied:</strong> <code>${escapeHtml(user.email)}</code> is not authorized. Admin Portal access is strictly restricted to <strong>janyxeduhub@gmail.com</strong> and <strong>abhijeetyou98@gmail.com</strong> only.`;
         return;
       }
 

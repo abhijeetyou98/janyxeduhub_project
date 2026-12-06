@@ -7,12 +7,10 @@ rules_version = '2';
 // Firebase Project: janyx-edu-hub
 // Database: (default) (Cloud Firestore Standard Edition)
 //
-// Collection: admins
-// Document ID: {adminEmail} (lowercase email address)
-// Fields:
-//   - email: string (required, valid email, 5..150 chars, email.lower() == adminEmail, immutable on update)
-//   - addedBy: string (optional, 1..150 chars)
-//   - createdAt: timestamp (optional, immutable on update if set)
+// Collection: admins (LOCKED DOWN)
+// Access: completely denied (read, write: if false)
+// Admin access is strictly restricted via isAdmin() to the two authorized
+// verified email addresses: abhijeetyou98@gmail.com and janyxeduhub@gmail.com.
 //
 // Collection: study_materials
 // Document ID: {materialId} (auto-generated or custom string ID)
@@ -79,20 +77,13 @@ service cloud.firestore {
              request.auth.token.email != null;
     }
 
-    // Check if the authenticated user is a hardcoded Super Admin
-    function isSuperAdmin() {
+    // Check if the authenticated user is one of the two strictly authorized admins
+    function isAdmin() {
       return isSignedIn() &&
              request.auth.token.email.lower() in [
                'abhijeetyou98@gmail.com',
                'janyxeduhub@gmail.com'
              ];
-    }
-
-    // Check if the authenticated user is a Super Admin or listed in /admins
-    function isAdmin() {
-      return isSuperAdmin() ||
-             (isSignedIn() &&
-              exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())));
     }
 
     // Validate required fields exist on document map
@@ -132,12 +123,6 @@ service cloud.firestore {
              request.resource.data[field] == resource.data[field];
     }
 
-    // Validate email format
-    function isValidEmail(email) {
-      return email is string &&
-             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
-    }
-
     // Validate HTTP/HTTPS URL format and length
     function isValidHttpUrl(url, minLen, maxLen) {
       return url is string &&
@@ -149,19 +134,6 @@ service cloud.firestore {
     // ===============================================================
     // Domain Validators (Used in both create and update rules)
     // ===============================================================
-
-    function isValidAdmin(data, adminEmail) {
-      return hasOnlyAllowedFields(data, ['email', 'addedBy', 'createdAt']) &&
-             hasRequiredFields(data, ['email']) &&
-             adminEmail == adminEmail.lower() &&
-             data.email is string &&
-             data.email.size() >= 5 &&
-             data.email.size() <= 150 &&
-             isValidEmail(data.email) &&
-             data.email.lower() == adminEmail &&
-             isValidOptionalString(data, 'addedBy', 1, 150) &&
-             isValidOptionalTimestamp(data, 'createdAt');
-    }
 
     function isValidStudyMaterial(data) {
       return hasOnlyAllowedFields(data, [
@@ -223,20 +195,9 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // Admin registry: only admins can read or manage; super-admins cannot be deleted
+    // Admin registry: completely locked down so no 3rd admin can be read or added dynamically
     match /admins/{adminEmail} {
-      allow read: if isAdmin();
-      allow create: if isAdmin() &&
-                       isValidAdmin(request.resource.data, adminEmail);
-      allow update: if isAdmin() &&
-                       isValidAdmin(request.resource.data, adminEmail) &&
-                       request.resource.data.email == resource.data.email &&
-                       preserveExistingField('createdAt');
-      allow delete: if isAdmin() &&
-                       !(adminEmail.lower() in [
-                         'abhijeetyou98@gmail.com',
-                         'janyxeduhub@gmail.com'
-                       ]);
+      allow read, write: if false;
     }
 
     // Study materials & Google Drive links: public read for students/visitors; admin-only writes
