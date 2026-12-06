@@ -239,9 +239,9 @@ service cloud.firestore {
                        ]);
     }
 
-    // Study materials & Google Drive links: authenticated students/users can read; admin-only writes
+    // Study materials & Google Drive links: public read for students/visitors; admin-only writes
     match /study_materials/{materialId} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow create: if isAdmin() &&
                        isValidStudyMaterial(request.resource.data);
       allow update: if isAdmin() &&
