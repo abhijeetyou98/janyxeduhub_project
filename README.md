@@ -67,7 +67,23 @@ Prime_Tutors_Project/
 
 ## 🚀 How to Run & Preview
 
-### Option 1: Using the Built-in Node Server (Recommended)
+### Option 1: Live on Firebase Hosting
+- **Live Website:** https://janyx-edu-hub.web.app
+- **Admin Portal:** https://janyx-edu-hub.web.app/admin/
+- **Firebase Console:** https://console.firebase.google.com/project/janyx-edu-hub/overview
+
+Deploy updates anytime via CLI:
+```bash
+npx -y firebase-tools@latest deploy --only hosting --project janyx-edu-hub
+```
+
+### Option 2: Connect Your Hostinger Custom Domain to Firebase Hosting
+1. Open [Firebase Hosting Console](https://console.firebase.google.com/project/janyx-edu-hub/hosting/sites) and click **Add custom domain**.
+2. Enter your Hostinger domain (e.g. `yourdomain.com` and `www.yourdomain.com`).
+3. In Hostinger **hPanel → Domains → DNS / Nameservers → Manage DNS Records**, add the **TXT** verification record and **A** records provided by Firebase Hosting.
+4. Once verified, Firebase automatically provisions free SSL (`https://`).
+
+### Option 3: Using the Built-in Node Server (Local Preview)
 ```bash
 npm start
 ```
