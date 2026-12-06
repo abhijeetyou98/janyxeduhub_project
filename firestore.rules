@@ -1,0 +1,290 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Firebase Project: janyx-edu-hub
+// Database: (default) (Cloud Firestore Standard Edition)
+//
+// Collection: admins
+// Document ID: {adminEmail} (lowercase email address)
+// Fields:
+//   - email: string (required, valid email, 5..150 chars, email.lower() == adminEmail, immutable on update)
+//   - addedBy: string (optional, 1..150 chars)
+//   - createdAt: timestamp (optional, immutable on update if set)
+//
+// Collection: study_materials
+// Document ID: {materialId} (auto-generated or custom string ID)
+// Fields:
+//   - title: string (required, 2..200 chars)
+//   - board: string (required, 2..100 chars)
+//   - grade: string (optional, 0..80 chars)
+//   - subject: string (optional, 0..80 chars)
+//   - link: string (required, 8..1000 chars, must match '^https?://.*')
+//   - createdAt: timestamp (optional, immutable on update if set)
+//   - createdBy: string (optional, 0..150 chars, immutable on update if set)
+//
+// Collection: activities
+// Document ID: {activityId}
+// Fields:
+//   - title: string (required, 2..200 chars)
+//   - type: string (required, 2..80 chars)
+//   - target: string (required, 2..120 chars)
+//   - date: string (required, 2..120 chars)
+//   - status: string (required, 2..40 chars)
+//   - createdAt: timestamp (optional, immutable on update if set)
+//
+// Collection: tutors
+// Document ID: {tutorId}
+// Fields:
+//   - name: string (required, 2..120 chars)
+//   - subjects: string (required, 2..200 chars)
+//   - curricula: string (required, 2..200 chars)
+//   - exp: string (required, 1..60 chars)
+//   - phone: string (required, 5..40 chars) - PII, admin-only access
+//   - status: string (required, 2..40 chars)
+//   - createdAt: timestamp (optional, immutable on update if set)
+//
+// Collection: leads
+// Document ID: {leadId}
+// Fields:
+//   - name: string (required, 1..120 chars)
+//   - phone: string (required, 5..40 chars) - PII, admin-only read/update/delete
+//   - curriculum: string (required, 0..120 chars)
+//   - grade: string (required, 0..80 chars)
+//   - mode: string (required, 0..80 chars)
+//   - message: string (optional, 0..1000 chars)
+//   - status: string (required, must be 'New' on public create; 'New' | 'Contacted' | 'Trial Scheduled' | 'Enrolled' on admin update)
+//   - createdAt: timestamp (optional, immutable on update if set)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all reads and writes unless explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated with a verified email
+    function isSignedIn() {
+      return request.auth != null &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email != null;
+    }
+
+    // Check if the authenticated user is a hardcoded Super Admin
+    function isSuperAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email.lower() in [
+               'abhijeetyou98@gmail.com',
+               'janyxeduhub@gmail.com'
+             ];
+    }
+
+    // Check if the authenticated user is a Super Admin or listed in /admins
+    function isAdmin() {
+      return isSuperAdmin() ||
+             (isSignedIn() &&
+              exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())));
+    }
+
+    // Validate required fields exist on document map
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that document map contains only allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate required string field length
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate optional timestamp field
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) ||
+             data[field] is timestamp;
+    }
+
+    // Preserve immutable field if it already exists on the stored document
+    function preserveExistingField(field) {
+      return !(field in resource.data) ||
+             request.resource.data[field] == resource.data[field];
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate HTTP/HTTPS URL format and length
+    function isValidHttpUrl(url, minLen, maxLen) {
+      return url is string &&
+             url.size() >= minLen &&
+             url.size() <= maxLen &&
+             url.matches('^https?://.*');
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in both create and update rules)
+    // ===============================================================
+
+    function isValidAdmin(data, adminEmail) {
+      return hasOnlyAllowedFields(data, ['email', 'addedBy', 'createdAt']) &&
+             hasRequiredFields(data, ['email']) &&
+             adminEmail == adminEmail.lower() &&
+             data.email is string &&
+             data.email.size() >= 5 &&
+             data.email.size() <= 150 &&
+             isValidEmail(data.email) &&
+             data.email.lower() == adminEmail &&
+             isValidOptionalString(data, 'addedBy', 1, 150) &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidStudyMaterial(data) {
+      return hasOnlyAllowedFields(data, [
+               'title', 'board', 'grade', 'subject', 'link', 'createdAt', 'createdBy'
+             ]) &&
+             hasRequiredFields(data, ['title', 'board', 'link']) &&
+             validStringLength(data, 'title', 2, 200) &&
+             validStringLength(data, 'board', 2, 100) &&
+             isValidOptionalString(data, 'grade', 0, 80) &&
+             isValidOptionalString(data, 'subject', 0, 80) &&
+             isValidOptionalString(data, 'createdBy', 0, 150) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidHttpUrl(data.link, 8, 1000);
+    }
+
+    function isValidActivity(data) {
+      return hasOnlyAllowedFields(data, [
+               'title', 'type', 'target', 'date', 'status', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['title', 'type', 'target', 'date', 'status']) &&
+             validStringLength(data, 'title', 2, 200) &&
+             validStringLength(data, 'type', 2, 80) &&
+             validStringLength(data, 'target', 2, 120) &&
+             validStringLength(data, 'date', 2, 120) &&
+             validStringLength(data, 'status', 2, 40) &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidTutor(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'subjects', 'curricula', 'exp', 'phone', 'status', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'subjects', 'curricula', 'exp', 'phone', 'status']) &&
+             validStringLength(data, 'name', 2, 120) &&
+             validStringLength(data, 'subjects', 2, 200) &&
+             validStringLength(data, 'curricula', 2, 200) &&
+             validStringLength(data, 'exp', 1, 60) &&
+             validStringLength(data, 'phone', 5, 40) &&
+             validStringLength(data, 'status', 2, 40) &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidLead(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'phone', 'curriculum', 'grade', 'mode', 'message', 'status', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'phone', 'curriculum', 'grade', 'mode', 'status']) &&
+             validStringLength(data, 'name', 1, 120) &&
+             validStringLength(data, 'phone', 5, 40) &&
+             validStringLength(data, 'curriculum', 0, 120) &&
+             validStringLength(data, 'grade', 0, 80) &&
+             validStringLength(data, 'mode', 0, 80) &&
+             isValidOptionalString(data, 'message', 0, 1000) &&
+             data.status is string &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Admin registry: only admins can read or manage; super-admins cannot be deleted
+    match /admins/{adminEmail} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidAdmin(request.resource.data, adminEmail);
+      allow update: if isAdmin() &&
+                       isValidAdmin(request.resource.data, adminEmail) &&
+                       request.resource.data.email == resource.data.email &&
+                       preserveExistingField('createdAt');
+      allow delete: if isAdmin() &&
+                       !(adminEmail.lower() in [
+                         'abhijeetyou98@gmail.com',
+                         'janyxeduhub@gmail.com'
+                       ]);
+    }
+
+    // Study materials & Google Drive links: authenticated students/users can read; admin-only writes
+    match /study_materials/{materialId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin() &&
+                       isValidStudyMaterial(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidStudyMaterial(request.resource.data) &&
+                       preserveExistingField('createdAt') &&
+                       preserveExistingField('createdBy');
+      allow delete: if isAdmin();
+    }
+
+    // Academic activities & workshops: public read; admin-only writes
+    match /activities/{activityId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+                       isValidActivity(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidActivity(request.resource.data) &&
+                       preserveExistingField('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // Verified tutors directory: private to admins (contains phone numbers / PII)
+    match /tutors/{tutorId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidTutor(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidTutor(request.resource.data) &&
+                       preserveExistingField('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // Student/parent leads: public create (must start with status == 'New'); admin-only read/update/delete
+    match /leads/{leadId} {
+      allow create: if isValidLead(request.resource.data) &&
+                       request.resource.data.status == 'New';
+      allow read: if isAdmin();
+      allow update: if isAdmin() &&
+                       isValidLead(request.resource.data) &&
+                       request.resource.data.status in [
+                         'New', 'Contacted', 'Trial Scheduled', 'Enrolled'
+                       ] &&
+                       preserveExistingField('createdAt');
+      allow delete: if isAdmin();
+    }
+  }
+}

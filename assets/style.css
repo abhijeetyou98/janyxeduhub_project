@@ -2830,3 +2830,207 @@ html, body {
     justify-content: center;
   }
 }
+
+/* Student Login Gate & Session Bar inside #materials */
+.materials-auth-gate {
+  max-width: 540px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 36px 32px;
+  box-shadow: 0 18px 46px rgba(11, 27, 61, 0.08);
+  text-align: center;
+}
+
+.materials-auth-gate__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  margin: 0 auto 18px;
+  background: linear-gradient(135deg, #0B1B3D 0%, #1A3E72 100%);
+  color: #D4AF37;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  box-shadow: 0 10px 24px rgba(11, 27, 61, 0.22);
+}
+
+.materials-auth-gate h3 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--secondary);
+  margin-bottom: 8px;
+}
+
+.materials-auth-gate p {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.materials-auth-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.materials-auth-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #0B1B3D;
+  border: 1px solid #E2E8F0;
+}
+
+.btn-google-signin {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px solid #CBD5E1;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.btn-google-signin:hover {
+  border-color: #0B1B3D;
+  background: #F8FAFC;
+  transform: translateY(-1px);
+}
+
+.materials-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #94A3B8;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.materials-auth-divider::before,
+.materials-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.materials-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.materials-auth-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: #0F172A;
+  background: #FFFFFF;
+}
+
+.materials-auth-input:focus {
+  outline: none;
+  border-color: #0B1B3D;
+  box-shadow: 0 0 0 3px rgba(11, 27, 61, 0.1);
+}
+
+.materials-auth-error {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.materials-auth-toggle {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.materials-auth-toggle button {
+  background: none;
+  border: none;
+  color: #0B1B3D;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.student-session-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 24px;
+}
+
+.student-session-bar__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #166534;
+  font-weight: 600;
+}
+
+.btn-student-logout {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #86EFAC;
+  background: #FFFFFF;
+  color: #166534;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-student-logout:hover {
+  background: #DCFCE7;
+}
+
+@media (max-width: 600px) {
+  .materials-auth-gate {
+    padding: 24px 18px;
+  }
+  .student-session-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

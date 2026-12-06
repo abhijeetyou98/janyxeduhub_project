@@ -448,6 +448,26 @@
 </head>
 <body>
 
+  <!-- Admin Authentication Gate Overlay -->
+  <div id="adminAuthOverlay" style="position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #061026 0%, #0B1B3D 60%, #162E63 100%); display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 20px; max-width: 440px; width: 100%; padding: 36px 30px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);">
+      <img src="../assets/images/janyx-logo.jpg" alt="JANYX EDU HUB" style="width: 64px; height: 64px; border-radius: 14px; object-fit: cover; margin: 0 auto 16px; display: block; box-shadow: 0 6px 18px rgba(11,27,61,0.15);">
+      <h2 style="font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">JANYX Admin Portal</h2>
+      <p style="font-size: 13.5px; color: var(--muted); line-height: 1.5; margin-bottom: 22px;">Sign in with your authorized Admin Google account so every book and Google Drive link syncs live to all students.</p>
+      <button type="button" id="adminGoogleLoginBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 13px 18px; font-size: 14.5px; margin-bottom: 12px;">
+        <i class="fa-brands fa-google"></i> Sign in with Google
+      </button>
+      <div id="adminAuthStatus" style="font-size: 13px; color: var(--muted); margin-top: 8px;">Checking authentication...</div>
+      <div id="adminAuthError" style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-size: 12.5px; text-align: left; line-height: 1.5;"></div>
+      <div id="adminSwitchAccountWrap" style="display: none; margin-top: 12px;">
+        <button type="button" id="adminSwitchBtn" class="btn btn-outline" style="width: 100%; justify-content: center;">Sign Out &amp; Switch Account</button>
+      </div>
+      <a href="../index.html" style="display: inline-block; margin-top: 18px; font-size: 13px; color: var(--secondary); font-weight: 600; text-decoration: none;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Website
+      </a>
+    </div>
+  </div>
+
   <!-- Sidebar Backdrop (Mobile) -->
   <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
 
@@ -489,7 +509,10 @@
     </ul>
 
     <div class="sidebar-footer">
-      <p>Logged in as <strong>Admin</strong></p>
+      <p>Admin: <strong id="adminEmailDisplay">Checking...</strong></p>
+      <button type="button" id="adminLogoutBtn" class="btn btn-outline" style="width: 100%; justify-content: center; margin-bottom: 10px; background: rgba(255,255,255,0.08); color: #FFFFFF; border-color: rgba(255,255,255,0.2);">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+      </button>
       <a href="../index.html" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Website</a>
     </div>
   </aside>
@@ -630,15 +653,16 @@
             </div>
           </div>
 
-          <!-- Website Google Drive Sync Box -->
-          <div style="background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <!-- Website Cloud Sync Status Box -->
+          <div style="background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
             <div>
-              <h4 style="font-size: 15px; color: var(--primary); font-weight: 700; margin-bottom: 4px;"><i class="fa-brands fa-google-drive" style="color: #2563EB;"></i> Google Drive Links &amp; Website Sync</h4>
-              <p style="font-size: 13px; color: var(--muted); margin: 0;">Any Drive links published here appear instantly on your website. To synchronize permanently for all students across all devices, you can also export the updated dataset.</p>
+              <h4 style="font-size: 15px; color: #166534; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-cloud-check"></i> Cloud Firestore Live Sync Active</h4>
+              <p style="font-size: 13px; color: #15803D; margin: 0;">Every Google Drive link or book added here is saved to your <strong>janyx-edu-hub</strong> cloud database and appears instantly for logged-in students on all devices.</p>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-outline" onclick="downloadBooksJSON()"><i class="fa-solid fa-download"></i> Download books.json</button>
-              <button class="btn btn-outline" onclick="copyBooksJSON()"><i class="fa-solid fa-copy"></i> Copy JSON</button>
+              <button type="button" class="btn btn-outline" id="migrateLocalBtn" onclick="migrateLocalBooksToCloud()" style="display: none;"><i class="fa-solid fa-upload"></i> Sync Previous Local Entries</button>
+              <button type="button" class="btn btn-outline" onclick="importStarterPack()"><i class="fa-solid fa-box-archive"></i> Import Starter Pack</button>
+              <button type="button" class="btn btn-outline" onclick="downloadBooksJSON()"><i class="fa-solid fa-download"></i> Export JSON</button>
             </div>
           </div>
           <div style="overflow-x: auto;">
@@ -760,6 +784,34 @@
               <i class="fa-solid fa-save"></i> Save Site Information
             </button>
           </form>
+        </div>
+
+        <!-- Authorized Admin Team Management (Cloud Firestore /admins) -->
+        <div class="card" style="max-width: 800px;">
+          <div class="card-head">
+            <h2>Authorized Admin Team (Google Sign-In Access)</h2>
+          </div>
+          <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 16px;">Super Admins (<strong>abhijeetyou98@gmail.com</strong> &amp; <strong>janyxeduhub@gmail.com</strong>) always have access. Add team members' Gmail addresses below so they can sign in and upload Drive links from their own devices.</p>
+          <form id="addAdminForm" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+            <input type="email" id="newAdminEmail" class="form-control" placeholder="Enter team member's Gmail address" required style="flex: 1; min-width: 240px;">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Grant Admin Access</button>
+          </form>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email Address</th>
+                  <th>Added By</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminsTableBody">
+                <tr><td><strong>abhijeetyou98@gmail.com</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
+                <tr><td><strong>janyxeduhub@gmail.com</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -889,67 +941,64 @@
   <div class="toast" id="toastMsg">Action completed successfully!</div>
 
   <!-- ==============================================
-       ADMIN BACKEND JAVASCRIPT
+       ADMIN CLOUD FIRESTORE + AUTH JAVASCRIPT
        ============================================== -->
-  <script>
-    // Initial Seed Data if empty
-    const seedInitialData = () => {
-      if (!localStorage.getItem('janyx_leads')) {
-        const sampleLeads = [
-          { id: 'LEAD-101', date: '20 Nov 2026, 14:30', name: 'Rohan Mehra', phone: '+91 98201 12345', curriculum: 'International Baccalaureate (IB)', grade: 'Grade 11 - 12', mode: 'Live 1-on-1 Online Class', message: 'Needs IBDP Math AA HL & Physics IA mentorship', status: 'New' },
-          { id: 'LEAD-102', date: '19 Nov 2026, 18:15', name: 'Simran Kaur', phone: '+91 98334 56789', curriculum: 'Cambridge IGCSE & A Levels', grade: 'Grade 9 - 10', mode: 'Personalized Home Tuition', message: 'Extended Math 0580 and Chemistry 0620 prep', status: 'Contacted' },
-          { id: 'LEAD-103', date: '18 Nov 2026, 11:00', name: 'Aditya Verma', phone: '+91 99200 44332', curriculum: 'CBSE Board', grade: 'Grade 11 - 12', mode: 'Live 1-on-1 Online Class', message: 'Class 12 Physics & Chemistry Board exam numericals', status: 'Trial Scheduled' }
-        ];
-        localStorage.setItem('janyx_leads', JSON.stringify(sampleLeads));
-      }
+  <script type="module">
+    import { auth, db } from '../assets/js/firebase-config.js';
+    import {
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-      if (!localStorage.getItem('janyx_books')) {
-        fetch('../assets/data/books.json')
-          .then(res => res.json())
-          .then(data => {
-            if (Array.isArray(data) && data.length > 0) {
-              localStorage.setItem('janyx_books', JSON.stringify(data));
-              renderData();
-            }
-          })
-          .catch(() => {
-            const sampleBooks = [
-              { id: 101, title: 'HSC Class 12 Physics: Formula Book & Board Solved Papers', board: 'HSC (Maharashtra State Board)', grade: 'Class 12', subject: 'Physics', link: 'https://drive.google.com/' },
-              { id: 102, title: 'SSC Class 10 Mathematics: Model Paper Solutions', board: 'SSC (Maharashtra State Board)', grade: 'Class 10', subject: 'Mathematics', link: 'https://drive.google.com/' },
-              { id: 103, title: 'JEE Main & Advanced Mathematics: 15-Year PYQs', board: 'JEE (Main & Advanced)', grade: 'Class 11 & 12', subject: 'Mathematics', link: 'https://drive.google.com/' },
-              { id: 104, title: 'NEET-UG Biology: NCERT Diagrammatic Question Bank', board: 'NEET-UG (Medical Entrance)', grade: 'Class 11 & 12', subject: 'Biology', link: 'https://drive.google.com/' }
-            ];
-            localStorage.setItem('janyx_books', JSON.stringify(sampleBooks));
-            renderData();
-          });
-      }
+    const SUPER_ADMINS = ['abhijeetyou98@gmail.com', 'janyxeduhub@gmail.com'];
+    let currentAdminEmail = '';
+    let currentLeads = [];
+    let currentBooks = [];
+    let currentActivities = [];
+    let currentTutors = [];
+    let currentAdmins = [];
+    let unsubscribers = [];
 
-      if (!localStorage.getItem('janyx_activities')) {
-        const sampleActivities = [
-          { id: 1, title: 'IBDP Internal Assessment (IA) Review Camp', type: 'Bootcamp', target: 'IBDP Year 1 & 2', date: 'Every Saturday, 4:00 PM', status: 'Active' },
-          { id: 2, title: 'Class 10 & 12 Board Exam 100-Mark Mock Simulation', type: 'Mock Test Series', target: 'CBSE / ICSE Board', date: 'Starting 1st Dec', status: 'Upcoming' },
-          { id: 3, title: 'Digital SAT Math & Reading 800-Score Strategy Webinar', type: 'Guest Webinar', target: 'High Schoolers', date: 'Sunday 11:00 AM IST', status: 'Active' }
-        ];
-        localStorage.setItem('janyx_activities', JSON.stringify(sampleActivities));
-      }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-      if (!localStorage.getItem('janyx_tutors')) {
-        const sampleTutors = [
-          { id: 1, name: 'Siddharth Iyer', subjects: 'Mathematics AA/AI, Additional Math', curricula: 'IBDP, Cambridge A-Level', exp: '8 Years', phone: '+91 90823 15311', status: 'Active' },
-          { id: 2, name: 'Dr. Neha Kapoor', subjects: 'Physics (HL/SL), Chemistry', curricula: 'IB, Cambridge IGCSE, CBSE', exp: '10 Years', phone: '+91 90823 15311', status: 'Active' },
-          { id: 3, name: 'Vikram Joshi', subjects: 'NCERT PCM, Board Revision', curricula: 'CBSE & ICSE (Grade 9-12)', exp: '6 Years', phone: '+91 90823 15311', status: 'Active' }
-        ];
-        localStorage.setItem('janyx_tutors', JSON.stringify(sampleTutors));
+    function formatTimestamp(ts) {
+      if (!ts) return 'Just now';
+      try {
+        const d = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return 'Recently';
       }
-    };
+    }
 
-    // Toggle Mobile Sidebar
+    // UI Helpers
     window.toggleSidebar = () => {
       document.querySelector('.sidebar').classList.toggle('open');
       document.getElementById('sidebarBackdrop').classList.toggle('active');
     };
 
-    // Close sidebar on mobile when nav item clicked
     document.querySelectorAll('.nav-item').forEach(item => {
       item.addEventListener('click', () => {
         if (window.innerWidth <= 900) {
@@ -959,125 +1008,13 @@
       });
     });
 
-    // Show Toast
     const showToast = (msg) => {
       const toast = document.getElementById('toastMsg');
       toast.textContent = msg;
       toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      setTimeout(() => { toast.style.display = 'none'; }, 3400);
     };
 
-    // Render Everything
-    const renderData = () => {
-      const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
-      const books = JSON.parse(localStorage.getItem('janyx_books') || '[]');
-      const activities = JSON.parse(localStorage.getItem('janyx_activities') || '[]');
-      const tutors = JSON.parse(localStorage.getItem('janyx_tutors') || '[]');
-
-      // Update counters
-      document.getElementById('statTotalLeads').textContent = leads.length;
-      document.getElementById('statTotalBooks').textContent = books.length;
-      document.getElementById('statTotalActivities').textContent = activities.length;
-      document.getElementById('statTotalTutors').textContent = tutors.length;
-
-      // Render Recent Leads (Top 5)
-      const recentBody = document.getElementById('recentLeadsBody');
-      recentBody.innerHTML = leads.slice(0, 5).map(lead => `
-        <tr>
-          <td><span style="font-weight:600;">${lead.date}</span></td>
-          <td><strong>${lead.name}</strong></td>
-          <td><a href="tel:${lead.phone}" style="color:var(--primary); font-weight:600;">${lead.phone}</a></td>
-          <td>${lead.curriculum}</td>
-          <td>${lead.grade}</td>
-          <td><span style="font-size:12px;">${lead.mode}</span></td>
-          <td><span class="badge badge-${lead.status.toLowerCase().replace(/\s+/g, '')}">${lead.status}</span></td>
-          <td>
-            <a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(lead.name)},%20greetings%20from%20JANYX%20EDU%20HUB!" target="_blank" class="btn btn-outline" style="padding:4px 8px; font-size:11px; color:#25D366;">
-              <i class="fa-brands fa-whatsapp"></i> Chat
-            </a>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="8" style="text-align:center; padding:20px;">No leads yet. Submit on website to test!</td></tr>';
-
-      // Render All Leads
-      const allLeadsBody = document.getElementById('allLeadsBody');
-      allLeadsBody.innerHTML = leads.map((lead, idx) => `
-        <tr>
-          <td><code>${lead.id}</code></td>
-          <td>${lead.date}</td>
-          <td><strong>${lead.name}</strong></td>
-          <td><a href="tel:${lead.phone}">${lead.phone}</a></td>
-          <td>${lead.curriculum}</td>
-          <td>${lead.grade}</td>
-          <td>${lead.mode}</td>
-          <td style="max-width:200px; font-size:12px; color:var(--muted);">${lead.message || '-'}</td>
-          <td>
-            <select onchange="updateLeadStatus(${idx}, this.value)" style="padding:4px 6px; border-radius:6px; font-size:11px; font-weight:600;">
-              <option value="New" ${lead.status==='New'?'selected':''}>New</option>
-              <option value="Contacted" ${lead.status==='Contacted'?'selected':''}>Contacted</option>
-              <option value="Trial Scheduled" ${lead.status==='Trial Scheduled'?'selected':''}>Trial Scheduled</option>
-              <option value="Enrolled" ${lead.status==='Enrolled'?'selected':''}>Enrolled</option>
-            </select>
-          </td>
-          <td>
-            <div style="display:flex; gap:6px;">
-              <a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}" target="_blank" class="btn btn-outline" style="padding:4px 8px; font-size:11px; color:#25D366;"><i class="fa-brands fa-whatsapp"></i></a>
-              <button class="btn btn-danger" onclick="deleteLead(${idx})" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button>
-            </div>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="10" style="text-align:center; padding:20px;">No inquiries found.</td></tr>';
-
-      // Render Books
-      const booksBody = document.getElementById('booksTableBody');
-      booksBody.innerHTML = books.map((b, idx) => {
-        const isDrive = (b.link || '').includes('drive.google.com') || (b.link || '').includes('docs.google.com');
-        return `
-        <tr>
-          <td><strong>${b.title}</strong></td>
-          <td><span class="badge" style="background:#EEF2FF; color:#4F46E5;">${b.board}</span></td>
-          <td>${b.grade}</td>
-          <td>${b.subject}</td>
-          <td>
-            <a href="${b.link}" target="_blank" style="color:var(--secondary); font-weight:600; display:inline-flex; align-items:center; gap:6px;">
-              <i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-arrow-up-right-from-square'}" style="color:${isDrive ? '#2563EB' : 'var(--secondary)'};"></i>
-              ${isDrive ? 'Google Drive' : 'Open Link'}
-            </a>
-          </td>
-          <td><button class="btn btn-danger" onclick="deleteBook(${idx})" style="padding:4px 8px; font-size:11px;" title="Delete"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>
-      `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px;">No books or Drive links added yet.</td></tr>';
-
-      // Render Activities
-      const actBody = document.getElementById('activitiesTableBody');
-      actBody.innerHTML = activities.map((a, idx) => `
-        <tr>
-          <td><strong>${a.title}</strong></td>
-          <td><span class="badge" style="background:#FEF3C7; color:#B45309;">${a.type}</span></td>
-          <td>${a.target}</td>
-          <td><i class="fa-regular fa-clock"></i> ${a.date}</td>
-          <td><span class="badge badge-enrolled">${a.status}</span></td>
-          <td><button class="btn btn-danger" onclick="deleteActivity(${idx})" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" style="text-align:center;">No activities posted.</td></tr>';
-
-      // Render Tutors
-      const tutorsBody = document.getElementById('tutorsTableBody');
-      tutorsBody.innerHTML = tutors.map((t, idx) => `
-        <tr>
-          <td><strong>${t.name}</strong></td>
-          <td>${t.subjects}</td>
-          <td>${t.curricula}</td>
-          <td>${t.exp}</td>
-          <td><a href="tel:${t.phone}">${t.phone}</a></td>
-          <td><span class="badge badge-enrolled">${t.status}</span></td>
-          <td><button class="btn btn-danger" onclick="deleteTutor(${idx})" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center;">No tutors registered.</td></tr>';
-    };
-
-    // Navigation Tab Switching
     const tabPanes = document.querySelectorAll('.tab-pane');
     const navItems = document.querySelectorAll('.nav-item');
     const pageHeading = document.getElementById('pageHeading');
@@ -1086,97 +1023,283 @@
     const headingsMap = {
       'tab-dashboard': ['Dashboard Overview', 'Monitor student inquiries, manage study material, books, and activities.'],
       'tab-leads': ['Leads & Trial Enquiries', 'Manage parent inquiries, trial class requests, and follow-ups.'],
-      'tab-books': ['Books & Curriculum Resources', 'Upload, update, and manage recommended textbooks, guides, and worksheets.'],
+      'tab-books': ['Books & Curriculum Resources', 'Upload Google Drive links, guides, and worksheets synced live to all students.'],
       'tab-activities': ['Academic Activities & Workshops', 'Publish announcements, crash courses, revision marathons, and Olympiads.'],
       'tab-tutors': ['Verified Tutors Directory', 'Manage accredited mentors, subjects, qualifications, and assignments.'],
-      'tab-settings': ['Site Information & Configuration', 'Customize topbar banner, phone, email, and founder details.']
+      'tab-settings': ['Site Information & Admin Team', 'Manage contact info and authorized Google Admin accounts.']
     };
 
-    function switchTab(tabId) {
+    window.switchTab = function(tabId) {
       navItems.forEach(n => n.classList.remove('active'));
       tabPanes.forEach(p => p.classList.remove('active'));
-
       const activeNav = document.querySelector(`[data-tab="${tabId}"]`);
       if (activeNav) activeNav.classList.add('active');
-
       const activePane = document.getElementById(tabId);
       if (activePane) activePane.classList.add('active');
-
       if (headingsMap[tabId]) {
         pageHeading.textContent = headingsMap[tabId][0];
         pageSubHeading.textContent = headingsMap[tabId][1];
       }
-    }
+    };
 
     navItems.forEach(item => {
-      item.addEventListener('click', () => switchTab(item.getAttribute('data-tab')));
+      item.addEventListener('click', () => window.switchTab(item.getAttribute('data-tab')));
     });
 
-    // Modal Control
-    const openModal = (id) => document.getElementById(id).classList.add('active');
-    const closeModal = (id) => document.getElementById(id).classList.remove('active');
-
-    const openBookModal = () => openModal('bookModal');
-    const openActivityModal = () => openModal('activityModal');
-    const openTutorModal = () => openModal('tutorModal');
+    window.openModal = (id) => document.getElementById(id).classList.add('active');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+    window.openBookModal = () => window.openModal('bookModal');
+    window.openActivityModal = () => window.openModal('activityModal');
+    window.openTutorModal = () => window.openModal('tutorModal');
+    window.openLeadModal = () => showToast('New student inquiries submitted on the homepage appear here automatically!');
 
     document.getElementById('quickActionBtn').addEventListener('click', () => {
       const activeNav = document.querySelector('.nav-item.active').getAttribute('data-tab');
-      if (activeNav === 'tab-books') openBookModal();
-      else if (activeNav === 'tab-activities') openActivityModal();
-      else if (activeNav === 'tab-tutors') openTutorModal();
-      else openBookModal();
+      if (activeNav === 'tab-books') window.openBookModal();
+      else if (activeNav === 'tab-activities') window.openActivityModal();
+      else if (activeNav === 'tab-tutors') window.openTutorModal();
+      else window.openBookModal();
     });
 
-    // Delete Handlers
-    window.deleteLead = (idx) => {
-      if (confirm('Delete this inquiry?')) {
-        const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
-        leads.splice(idx, 1);
-        localStorage.setItem('janyx_leads', JSON.stringify(leads));
-        renderData();
+    function renderAllTables() {
+      document.getElementById('statTotalLeads').textContent = currentLeads.length;
+      document.getElementById('statTotalBooks').textContent = currentBooks.length;
+      document.getElementById('statTotalActivities').textContent = currentActivities.length;
+      document.getElementById('statTotalTutors').textContent = currentTutors.length;
+
+      // Render Recent Leads
+      const recentBody = document.getElementById('recentLeadsBody');
+      recentBody.innerHTML = currentLeads.slice(0, 5).map(lead => `
+        <tr>
+          <td><span style="font-weight:600;">${escapeHtml(formatTimestamp(lead.createdAt))}</span></td>
+          <td><strong>${escapeHtml(lead.name)}</strong></td>
+          <td><a href="tel:${escapeHtml(lead.phone)}" style="color:var(--primary); font-weight:600;">${escapeHtml(lead.phone)}</a></td>
+          <td>${escapeHtml(lead.curriculum)}</td>
+          <td>${escapeHtml(lead.grade)}</td>
+          <td><span style="font-size:12px;">${escapeHtml(lead.mode)}</span></td>
+          <td><span class="badge badge-${escapeHtml((lead.status || 'New').toLowerCase().replace(/\s+/g, ''))}">${escapeHtml(lead.status || 'New')}</span></td>
+          <td>
+            <a href="https://wa.me/${escapeHtml((lead.phone || '').replace(/[^0-9]/g, ''))}?text=Hello%20${encodeURIComponent(lead.name || '')},%20greetings%20from%20JANYX%20EDU%20HUB!" target="_blank" class="btn btn-outline" style="padding:4px 8px; font-size:11px; color:#25D366;">
+              <i class="fa-brands fa-whatsapp"></i> Chat
+            </a>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" style="text-align:center; padding:20px;">No inquiries yet. Submissions from the website appear here live!</td></tr>';
+
+      // Render All Leads
+      const allLeadsBody = document.getElementById('allLeadsBody');
+      allLeadsBody.innerHTML = currentLeads.map(lead => `
+        <tr>
+          <td><code>${escapeHtml(lead.id.slice(0, 8))}</code></td>
+          <td>${escapeHtml(formatTimestamp(lead.createdAt))}</td>
+          <td><strong>${escapeHtml(lead.name)}</strong></td>
+          <td><a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a></td>
+          <td>${escapeHtml(lead.curriculum)}</td>
+          <td>${escapeHtml(lead.grade)}</td>
+          <td>${escapeHtml(lead.mode)}</td>
+          <td style="max-width:200px; font-size:12px; color:var(--muted);">${escapeHtml(lead.message || '-')}</td>
+          <td>
+            <select onchange="updateLeadStatus('${escapeHtml(lead.id)}', this.value)" style="padding:4px 6px; border-radius:6px; font-size:11px; font-weight:600;">
+              <option value="New" ${lead.status==='New'?'selected':''}>New</option>
+              <option value="Contacted" ${lead.status==='Contacted'?'selected':''}>Contacted</option>
+              <option value="Trial Scheduled" ${lead.status==='Trial Scheduled'?'selected':''}>Trial Scheduled</option>
+              <option value="Enrolled" ${lead.status==='Enrolled'?'selected':''}>Enrolled</option>
+            </select>
+          </td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <a href="https://wa.me/${escapeHtml((lead.phone || '').replace(/[^0-9]/g, ''))}" target="_blank" class="btn btn-outline" style="padding:4px 8px; font-size:11px; color:#25D366;"><i class="fa-brands fa-whatsapp"></i></a>
+              <button class="btn btn-danger" onclick="deleteLead('${escapeHtml(lead.id)}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="10" style="text-align:center; padding:20px;">No inquiries found.</td></tr>';
+
+      // Render Books / Study Materials
+      const booksBody = document.getElementById('booksTableBody');
+      booksBody.innerHTML = currentBooks.map(b => {
+        const safeLink = /^https?:\/\//i.test(b.link || '') ? b.link : 'https://drive.google.com/';
+        const isDrive = safeLink.includes('drive.google.com') || safeLink.includes('docs.google.com');
+        return `
+        <tr>
+          <td><strong>${escapeHtml(b.title)}</strong></td>
+          <td><span class="badge" style="background:#EEF2FF; color:#4F46E5;">${escapeHtml(b.board)}</span></td>
+          <td>${escapeHtml(b.grade || '-')}</td>
+          <td>${escapeHtml(b.subject || '-')}</td>
+          <td>
+            <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--secondary); font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+              <i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-arrow-up-right-from-square'}" style="color:${isDrive ? '#2563EB' : 'var(--secondary)'};"></i>
+              ${isDrive ? 'Google Drive' : 'Open Link'}
+            </a>
+          </td>
+          <td><button class="btn btn-danger" onclick="deleteBook('${escapeHtml(b.id)}')" style="padding:4px 8px; font-size:11px;" title="Delete"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px;">No study materials in Cloud Firestore yet. Click "Add New Book / Material" or "Import Starter Pack".</td></tr>';
+
+      // Render Activities
+      const actBody = document.getElementById('activitiesTableBody');
+      actBody.innerHTML = currentActivities.map(a => `
+        <tr>
+          <td><strong>${escapeHtml(a.title)}</strong></td>
+          <td><span class="badge" style="background:#FEF3C7; color:#B45309;">${escapeHtml(a.type)}</span></td>
+          <td>${escapeHtml(a.target)}</td>
+          <td><i class="fa-regular fa-clock"></i> ${escapeHtml(a.date)}</td>
+          <td><span class="badge badge-enrolled">${escapeHtml(a.status || 'Active')}</span></td>
+          <td><button class="btn btn-danger" onclick="deleteActivity('${escapeHtml(a.id)}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px;">No activities posted yet.</td></tr>';
+
+      // Render Tutors
+      const tutorsBody = document.getElementById('tutorsTableBody');
+      tutorsBody.innerHTML = currentTutors.map(t => `
+        <tr>
+          <td><strong>${escapeHtml(t.name)}</strong></td>
+          <td>${escapeHtml(t.subjects)}</td>
+          <td>${escapeHtml(t.curricula)}</td>
+          <td>${escapeHtml(t.exp)}</td>
+          <td><a href="tel:${escapeHtml(t.phone)}">${escapeHtml(t.phone)}</a></td>
+          <td><span class="badge badge-enrolled">${escapeHtml(t.status || 'Active')}</span></td>
+          <td><button class="btn btn-danger" onclick="deleteTutor('${escapeHtml(t.id)}')" style="padding:4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px;">No tutors registered yet.</td></tr>';
+
+      // Render Admins Table
+      const adminsBody = document.getElementById('adminsTableBody');
+      const superRows = SUPER_ADMINS.map(em => `
+        <tr><td><strong>${escapeHtml(em)}</strong></td><td>System</td><td><span class="badge badge-enrolled">Super Admin</span></td><td>-</td></tr>
+      `).join('');
+      const dynamicRows = currentAdmins
+        .filter(a => !SUPER_ADMINS.includes((a.email || '').toLowerCase()))
+        .map(a => `
+          <tr>
+            <td><strong>${escapeHtml(a.email)}</strong></td>
+            <td>${escapeHtml(a.addedBy || 'Admin')}</td>
+            <td><span class="badge badge-contacted">Team Admin</span></td>
+            <td><button class="btn btn-danger" onclick="removeAdmin('${escapeHtml(a.id)}')" style="padding:4px 8px; font-size:11px;" title="Revoke"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>
+        `).join('');
+      adminsBody.innerHTML = superRows + dynamicRows;
+
+      checkLocalMigrationButton();
+    }
+
+    function checkLocalMigrationButton() {
+      const btn = document.getElementById('migrateLocalBtn');
+      if (!btn) return;
+      try {
+        const localBooks = JSON.parse(localStorage.getItem('janyx_books') || '[]');
+        const unsynced = localBooks.filter(lb => lb && lb.title && lb.link && !currentBooks.some(cb => cb.title === lb.title && cb.link === lb.link));
+        if (unsynced.length > 0) {
+          btn.style.display = 'inline-flex';
+          btn.innerHTML = `<i class="fa-solid fa-upload"></i> Sync ${unsynced.length} Local Entries to Cloud`;
+        } else {
+          btn.style.display = 'none';
+        }
+      } catch {
+        btn.style.display = 'none';
+      }
+    }
+
+    window.migrateLocalBooksToCloud = async () => {
+      try {
+        const localBooks = JSON.parse(localStorage.getItem('janyx_books') || '[]');
+        let added = 0;
+        for (const lb of localBooks) {
+          if (!lb || !lb.title || !lb.link) continue;
+          let link = String(lb.link).trim();
+          if (!/^https?:\/\//i.test(link)) link = 'https://' + link;
+          if (!currentBooks.some(cb => cb.title === lb.title && cb.link === link)) {
+            await addDoc(collection(db, 'study_materials'), {
+              title: String(lb.title).slice(0, 200),
+              board: String(lb.board || 'General Reference').slice(0, 100),
+              grade: String(lb.grade || '').slice(0, 80),
+              subject: String(lb.subject || '').slice(0, 80),
+              link: link.slice(0, 1000),
+              createdBy: currentAdminEmail,
+              createdAt: serverTimestamp()
+            });
+            added++;
+          }
+        }
+        showToast(added > 0 ? `Synced ${added} local study material(s) to Cloud Firestore!` : 'All local entries are already in the cloud.');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to migrate local entries: ' + err.message);
+      }
+    };
+
+    window.importStarterPack = async () => {
+      try {
+        const res = await fetch('../assets/data/books.json');
+        if (!res.ok) throw new Error('Starter JSON not found');
+        const starter = await res.json();
+        let added = 0;
+        for (const item of starter) {
+          if (!currentBooks.some(cb => cb.title === item.title)) {
+            await addDoc(collection(db, 'study_materials'), {
+              title: String(item.title).slice(0, 200),
+              board: String(item.board || 'Curriculum Guide').slice(0, 100),
+              grade: String(item.grade || '').slice(0, 80),
+              subject: String(item.subject || '').slice(0, 80),
+              link: String(item.link || 'https://drive.google.com/').slice(0, 1000),
+              createdBy: currentAdminEmail,
+              createdAt: serverTimestamp()
+            });
+            added++;
+          }
+        }
+        showToast(added > 0 ? `Imported ${added} starter study materials to Cloud Firestore!` : 'Starter materials are already in your cloud library.');
+      } catch (err) {
+        console.error(err);
+        showToast('Import failed: ' + err.message);
+      }
+    };
+
+    // CRUD Handlers (Cloud Firestore)
+    window.deleteLead = async (docId) => {
+      if (confirm('Delete this inquiry permanently?')) {
+        await deleteDoc(doc(db, 'leads', docId));
         showToast('Inquiry removed');
       }
     };
-    window.updateLeadStatus = (idx, newStatus) => {
-      const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
-      leads[idx].status = newStatus;
-      localStorage.setItem('janyx_leads', JSON.stringify(leads));
-      renderData();
+
+    window.updateLeadStatus = async (docId, newStatus) => {
+      await updateDoc(doc(db, 'leads', docId), { status: newStatus });
       showToast('Status updated to ' + newStatus);
     };
-    window.deleteBook = (idx) => {
-      if (confirm('Delete this book?')) {
-        const books = JSON.parse(localStorage.getItem('janyx_books') || '[]');
-        books.splice(idx, 1);
-        localStorage.setItem('janyx_books', JSON.stringify(books));
-        renderData();
-        showToast('Book removed');
+
+    window.deleteBook = async (docId) => {
+      if (confirm('Delete this study material for all students?')) {
+        await deleteDoc(doc(db, 'study_materials', docId));
+        showToast('Study material removed from cloud');
       }
     };
-    window.deleteActivity = (idx) => {
+
+    window.deleteActivity = async (docId) => {
       if (confirm('Delete this activity?')) {
-        const activities = JSON.parse(localStorage.getItem('janyx_activities') || '[]');
-        activities.splice(idx, 1);
-        localStorage.setItem('janyx_activities', JSON.stringify(activities));
-        renderData();
+        await deleteDoc(doc(db, 'activities', docId));
         showToast('Activity removed');
       }
     };
-    window.deleteTutor = (idx) => {
+
+    window.deleteTutor = async (docId) => {
       if (confirm('Delete this tutor?')) {
-        const tutors = JSON.parse(localStorage.getItem('janyx_tutors') || '[]');
-        tutors.splice(idx, 1);
-        localStorage.setItem('janyx_tutors', JSON.stringify(tutors));
-        renderData();
+        await deleteDoc(doc(db, 'tutors', docId));
         showToast('Tutor removed');
       }
     };
 
-    // Sync / Export Books JSON
+    window.removeAdmin = async (docId) => {
+      if (confirm(`Revoke admin access for ${docId}?`)) {
+        await deleteDoc(doc(db, 'admins', docId));
+        showToast('Admin access revoked');
+      }
+    };
+
     window.downloadBooksJSON = () => {
-      const books = localStorage.getItem('janyx_books') || '[]';
-      const blob = new Blob([books], { type: 'application/json' });
+      const cleanBooks = currentBooks.map(({ id, title, board, grade, subject, link }) => ({ id, title, board, grade, subject, link }));
+      const blob = new Blob([JSON.stringify(cleanBooks, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1185,94 +1308,14 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Downloaded books.json! You can place this file in assets/data/books.json.');
+      showToast('Exported cloud books.json backup!');
     };
 
-    window.copyBooksJSON = () => {
-      const books = localStorage.getItem('janyx_books') || '[]';
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(books).then(() => {
-          showToast('JSON copied to clipboard!');
-        }).catch(() => {
-          showToast('Could not copy automatically. Please use Download.');
-        });
-      } else {
-        showToast('Clipboard not supported in this browser.');
-      }
-    };
-
-    // Form Submissions
-    document.getElementById('bookForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      let rawLink = (document.getElementById('bookLink').value || '').trim();
-      if (rawLink && !rawLink.startsWith('http://') && !rawLink.startsWith('https://')) {
-        rawLink = 'https://' + rawLink;
-      }
-      const books = JSON.parse(localStorage.getItem('janyx_books') || '[]');
-      books.unshift({
-        id: Date.now(),
-        title: document.getElementById('bookTitle').value.trim(),
-        board: document.getElementById('bookBoard').value,
-        grade: document.getElementById('bookGrade').value.trim(),
-        subject: document.getElementById('bookSubject').value.trim(),
-        link: rawLink || '#'
-      });
-      localStorage.setItem('janyx_books', JSON.stringify(books));
-      closeModal('bookModal');
-      e.target.reset();
-      renderData();
-      showToast('Study Material published! Drive link is now live on this device.');
-    });
-
-    document.getElementById('activityForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const activities = JSON.parse(localStorage.getItem('janyx_activities') || '[]');
-      activities.unshift({
-        id: Date.now(),
-        title: document.getElementById('actTitle').value,
-        type: document.getElementById('actType').value,
-        target: document.getElementById('actTarget').value,
-        date: document.getElementById('actDate').value,
-        status: 'Active'
-      });
-      localStorage.setItem('janyx_activities', JSON.stringify(activities));
-      closeModal('activityModal');
-      e.target.reset();
-      renderData();
-      showToast('New activity published successfully!');
-    });
-
-    document.getElementById('tutorForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const tutors = JSON.parse(localStorage.getItem('janyx_tutors') || '[]');
-      tutors.unshift({
-        id: Date.now(),
-        name: document.getElementById('tutorName').value,
-        subjects: document.getElementById('tutorSubjects').value,
-        curricula: document.getElementById('tutorCurricula').value,
-        exp: document.getElementById('tutorExp').value,
-        phone: document.getElementById('tutorPhone').value,
-        status: 'Active'
-      });
-      localStorage.setItem('janyx_tutors', JSON.stringify(tutors));
-      closeModal('tutorModal');
-      e.target.reset();
-      renderData();
-      showToast('New tutor registered successfully!');
-    });
-
-    document.getElementById('settingsForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      showToast('Site information updated successfully!');
-    });
-
-    // CSV Export
     window.exportLeadsCSV = () => {
-      const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
-      if (!leads.length) return alert('No leads to export.');
+      if (!currentLeads.length) return alert('No leads to export.');
       let csv = 'ID,Date,Name,Phone,Curriculum,Grade,Mode,Status,Notes\n';
-      leads.forEach(l => {
-        csv += `"${l.id}","${l.date}","${l.name}","${l.phone}","${l.curriculum}","${l.grade}","${l.mode}","${l.status}","${(l.message||'').replace(/"/g, '""')}"\n`;
+      currentLeads.forEach(l => {
+        csv += `"${l.id}","${formatTimestamp(l.createdAt)}","${(l.name||'').replace(/"/g, '""')}","${l.phone}","${l.curriculum}","${l.grade}","${l.mode}","${l.status}","${(l.message||'').replace(/"/g, '""')}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
@@ -1281,9 +1324,197 @@
       a.click();
     };
 
-    // Initialize
-    seedInitialData();
-    renderData();
+    // Form Submissions -> Cloud Firestore
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let rawLink = (document.getElementById('bookLink').value || '').trim();
+      if (rawLink && !/^https?:\/\//i.test(rawLink)) {
+        rawLink = 'https://' + rawLink;
+      }
+      try {
+        await addDoc(collection(db, 'study_materials'), {
+          title: document.getElementById('bookTitle').value.trim().slice(0, 200),
+          board: document.getElementById('bookBoard').value.trim().slice(0, 100),
+          grade: document.getElementById('bookGrade').value.trim().slice(0, 80),
+          subject: document.getElementById('bookSubject').value.trim().slice(0, 80),
+          link: rawLink.slice(0, 1000),
+          createdBy: currentAdminEmail.slice(0, 150),
+          createdAt: serverTimestamp()
+        });
+        window.closeModal('bookModal');
+        e.target.reset();
+        showToast('Published to Cloud! All signed-in students can now access this Google Drive link.');
+      } catch (err) {
+        console.error(err);
+        alert('Could not publish material: ' + err.message);
+      }
+    });
+
+    document.getElementById('activityForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'activities'), {
+          title: document.getElementById('actTitle').value.trim().slice(0, 200),
+          type: document.getElementById('actType').value.trim().slice(0, 80),
+          target: document.getElementById('actTarget').value.trim().slice(0, 120),
+          date: document.getElementById('actDate').value.trim().slice(0, 120),
+          status: 'Active',
+          createdAt: serverTimestamp()
+        });
+        window.closeModal('activityModal');
+        e.target.reset();
+        showToast('New activity published to Cloud!');
+      } catch (err) {
+        alert('Error publishing activity: ' + err.message);
+      }
+    });
+
+    document.getElementById('tutorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await addDoc(collection(db, 'tutors'), {
+          name: document.getElementById('tutorName').value.trim().slice(0, 120),
+          subjects: document.getElementById('tutorSubjects').value.trim().slice(0, 200),
+          curricula: document.getElementById('tutorCurricula').value.trim().slice(0, 200),
+          exp: document.getElementById('tutorExp').value.trim().slice(0, 60),
+          phone: document.getElementById('tutorPhone').value.trim().slice(0, 40),
+          status: 'Active',
+          createdAt: serverTimestamp()
+        });
+        window.closeModal('tutorModal');
+        e.target.reset();
+        showToast('Tutor saved to Cloud directory!');
+      } catch (err) {
+        alert('Error saving tutor: ' + err.message);
+      }
+    });
+
+    document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const em = document.getElementById('newAdminEmail').value.trim().toLowerCase();
+      if (!em || !em.includes('@')) return;
+      try {
+        await setDoc(doc(db, 'admins', em), {
+          email: em,
+          addedBy: currentAdminEmail.slice(0, 150),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast(`Admin access granted to ${em}`);
+      } catch (err) {
+        alert('Could not add admin: ' + err.message);
+      }
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showToast('Site information saved locally.');
+    });
+
+    // Firebase Auth Listener & Real-Time Firestore Subscriptions
+    const overlay = document.getElementById('adminAuthOverlay');
+    const authStatus = document.getElementById('adminAuthStatus');
+    const authError = document.getElementById('adminAuthError');
+    const switchWrap = document.getElementById('adminSwitchAccountWrap');
+    const loginBtn = document.getElementById('adminGoogleLoginBtn');
+    const switchBtn = document.getElementById('adminSwitchBtn');
+    const logoutBtn = document.getElementById('adminLogoutBtn');
+    const adminEmailDisplay = document.getElementById('adminEmailDisplay');
+
+    function stopListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch {} });
+      unsubscribers = [];
+    }
+
+    function startListeners() {
+      stopListeners();
+      unsubscribers.push(
+        onSnapshot(query(collection(db, 'study_materials'), orderBy('createdAt', 'desc')), snap => {
+          currentBooks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllTables();
+        }),
+        onSnapshot(query(collection(db, 'leads'), orderBy('createdAt', 'desc')), snap => {
+          currentLeads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllTables();
+        }),
+        onSnapshot(query(collection(db, 'activities'), orderBy('createdAt', 'desc')), snap => {
+          currentActivities = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllTables();
+        }),
+        onSnapshot(query(collection(db, 'tutors'), orderBy('createdAt', 'desc')), snap => {
+          currentTutors = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllTables();
+        }),
+        onSnapshot(collection(db, 'admins'), snap => {
+          currentAdmins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAllTables();
+        })
+      );
+    }
+
+    async function verifyIsAdmin(user) {
+      const em = (user.email || '').toLowerCase();
+      if (!user.emailVerified || !em) return false;
+      if (SUPER_ADMINS.includes(em)) return true;
+      try {
+        const snap = await getDoc(doc(db, 'admins', em));
+        return snap.exists();
+      } catch {
+        return false;
+      }
+    }
+
+    loginBtn.addEventListener('click', async () => {
+      authError.style.display = 'none';
+      authStatus.textContent = 'Opening Google Sign-In...';
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        authStatus.textContent = '';
+        authError.style.display = 'block';
+        authError.textContent = err.message || 'Sign-in failed.';
+      }
+    });
+
+    const handleSignOut = async () => {
+      stopListeners();
+      await signOut(auth);
+    };
+
+    switchBtn.addEventListener('click', handleSignOut);
+    logoutBtn.addEventListener('click', handleSignOut);
+
+    onAuthStateChanged(auth, async (user) => {
+      stopListeners();
+      if (!user) {
+        currentAdminEmail = '';
+        overlay.style.display = 'flex';
+        loginBtn.style.display = 'inline-flex';
+        switchWrap.style.display = 'none';
+        authError.style.display = 'none';
+        authStatus.textContent = 'Please sign in with an authorized Admin Gmail account.';
+        return;
+      }
+
+      authStatus.textContent = `Verifying admin access for ${user.email}...`;
+      const allowed = await verifyIsAdmin(user);
+      if (!allowed) {
+        overlay.style.display = 'flex';
+        loginBtn.style.display = 'none';
+        switchWrap.style.display = 'block';
+        authStatus.textContent = '';
+        authError.style.display = 'block';
+        authError.innerHTML = `<strong>Access Denied:</strong> <code>${escapeHtml(user.email)}</code> is not listed as a JANYX Admin. Please sign in with <strong>abhijeetyou98@gmail.com</strong> or <strong>janyxeduhub@gmail.com</strong> (or ask an existing admin to add your email under Site Information).`;
+        return;
+      }
+
+      currentAdminEmail = (user.email || '').toLowerCase();
+      adminEmailDisplay.textContent = currentAdminEmail;
+      overlay.style.display = 'none';
+      startListeners();
+    });
   </script>
 </body>
 </html>

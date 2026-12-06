@@ -721,18 +721,67 @@
                     <p class="section-sub" style="max-width: 720px; margin: 0 auto;">Access syllabus blueprints, formula cheat-sheets, past board exam papers, and subject revision notes uploaded directly via Google Drive.</p>
                 </div>
 
-                <!-- Board Filter Tabs -->
-                <div class="materials-tabs" data-aos="fade-up">
-                    <button class="mat-tab active" data-filter="all">All Resources</button>
-                    <button class="mat-tab" data-filter="state">SSC &amp; HSC (State Board)</button>
-                    <button class="mat-tab" data-filter="entrance">JEE · NEET · MHT-CET</button>
-                    <button class="mat-tab" data-filter="international">IBDP &amp; Cambridge</button>
-                    <button class="mat-tab" data-filter="national">CBSE &amp; ICSE</button>
+                <!-- Student Login Gate (shown until student signs in) -->
+                <div class="materials-auth-gate" id="materialsAuthGate" data-aos="fade-up">
+                    <div class="materials-auth-gate__icon"><i class="fa-solid fa-lock"></i></div>
+                    <h3>Student Sign-In Required</h3>
+                    <p>Sign in with your Google account or student email to unlock verified Google Drive folders, past board papers, formula sheets &amp; study books.</p>
+                    <div class="materials-auth-pills">
+                        <span class="materials-auth-pill">SSC &amp; HSC</span>
+                        <span class="materials-auth-pill">JEE · NEET · MHT-CET</span>
+                        <span class="materials-auth-pill">IBDP &amp; Cambridge</span>
+                        <span class="materials-auth-pill">CBSE &amp; ICSE</span>
+                    </div>
+
+                    <button type="button" class="btn-google-signin" id="studentGoogleBtn">
+                        <i class="fa-brands fa-google" style="color: #DB4437;"></i>
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <div class="materials-auth-divider">or sign in with student email</div>
+
+                    <form class="materials-auth-form" id="studentEmailAuthForm">
+                        <input type="email" id="studentAuthEmail" class="materials-auth-input" placeholder="Student Email Address" required autocomplete="email">
+                        <input type="password" id="studentAuthPassword" class="materials-auth-input" placeholder="Password (min. 6 characters)" required minlength="6" autocomplete="current-password">
+                        <button type="submit" class="btn btn--primary" id="studentEmailSubmitBtn" style="width: 100%; justify-content: center; padding: 12px 18px;">
+                            <i class="fa-solid fa-right-to-bracket"></i> <span id="studentAuthBtnText">Sign In to Unlock Resources</span>
+                        </button>
+                    </form>
+
+                    <div class="materials-auth-error" id="studentAuthError" role="alert"></div>
+
+                    <div class="materials-auth-toggle">
+                        <span id="studentAuthToggleLabel">New student at JANYX?</span>
+                        <button type="button" id="studentAuthToggleBtn">Create Free Student Account</button>
+                    </div>
                 </div>
 
-                <!-- Live Dynamic Resources Grid (Populated from assets/data/books.json + Admin Panel localStorage) -->
-                <div class="materials-grid" id="materialsGrid">
-                    <!-- Populated dynamically via JS -->
+                <!-- Unlocked Cloud Study Library (visible only after login) -->
+                <div id="materialsUnlocked" style="display: none;">
+                    <!-- Signed-In Student Bar -->
+                    <div class="student-session-bar">
+                        <div class="student-session-bar__info">
+                            <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+                            <span>Signed in as <strong id="studentUserLabel">Student</strong> &middot; Live Cloud Library Unlocked</span>
+                        </div>
+                        <button type="button" class="btn-student-logout" id="studentLogoutBtn">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                        </button>
+                    </div>
+
+                    <!-- Board Filter Tabs -->
+                    <div class="materials-tabs">
+                        <button class="mat-tab active" data-filter="all">All Resources</button>
+                        <button class="mat-tab" data-filter="state">SSC &amp; HSC (State Board)</button>
+                        <button class="mat-tab" data-filter="entrance">JEE · NEET · MHT-CET</button>
+                        <button class="mat-tab" data-filter="international">IBDP &amp; Cambridge</button>
+                        <button class="mat-tab" data-filter="national">CBSE &amp; ICSE</button>
+                    </div>
+
+                    <!-- Live Dynamic Resources Grid (Populated in real time from Cloud Firestore) -->
+                    <div class="materials-grid" id="materialsGrid">
+                        <!-- Populated dynamically via Firestore onSnapshot -->
+                    </div>
                 </div>
 
                 <!-- Help Notice -->
@@ -1245,42 +1294,75 @@
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
     <script src="assets/script.js"></script>
 
-    <!-- Booking Form Handler: Saves to LocalStorage for Admin Panel and redirects to WhatsApp -->
-    <script>
+    <!-- Booking Form -> Cloud Firestore & WhatsApp Hook + Student Auth Materials Sync -->
+    <script type="module">
+      import { auth, db } from './assets/js/firebase-config.js';
+      import {
+        GoogleAuthProvider,
+        signInWithPopup,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        onAuthStateChanged,
+        signOut
+      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+      import {
+        collection,
+        addDoc,
+        onSnapshot,
+        query,
+        orderBy,
+        serverTimestamp
+      } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       document.addEventListener('DOMContentLoaded', () => {
+        // 1. Trial Booking Form (Saves to Cloud Firestore + Local Fallback + WhatsApp)
         const form = document.getElementById('janyxBookingForm');
         if (form) {
-          form.addEventListener('submit', (e) => {
+          form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = form.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
 
-            const name = document.getElementById('studentName').value;
-            const phone = document.getElementById('contactPhone').value;
-            const curriculum = document.getElementById('boardSelect').value;
-            const grade = document.getElementById('gradeSelect').value;
-            const mode = document.getElementById('modeSelect').value;
-            const message = document.getElementById('userNotes').value;
+            const name = document.getElementById('studentName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const curriculum = document.getElementById('boardSelect').value.trim();
+            const grade = document.getElementById('gradeSelect').value.trim();
+            const mode = document.getElementById('modeSelect').value.trim();
+            const message = document.getElementById('userNotes').value.trim();
 
-            // 1. Save new lead into LocalStorage for Admin Panel
-            const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
-            const newLead = {
-              id: 'LEAD-' + Date.now(),
-              date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-              name,
-              phone,
-              curriculum,
-              grade,
-              mode,
-              message,
-              status: 'New'
-            };
-            leads.unshift(newLead);
-            localStorage.setItem('janyx_leads', JSON.stringify(leads));
-
-            // 2. Redirect to WhatsApp
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Booking...';
             submitBtn.disabled = true;
+
+            try {
+              await addDoc(collection(db, 'leads'), {
+                name: name.slice(0, 120),
+                phone: phone.slice(0, 40),
+                curriculum: curriculum.slice(0, 120),
+                grade: grade.slice(0, 80),
+                mode: mode.slice(0, 80),
+                message: message.slice(0, 1000),
+                status: 'New',
+                createdAt: serverTimestamp()
+              });
+            } catch (err) {
+              console.warn('Firestore lead save fallback:', err);
+              const leads = JSON.parse(localStorage.getItem('janyx_leads') || '[]');
+              leads.unshift({
+                id: 'LEAD-' + Date.now(),
+                date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                name, phone, curriculum, grade, mode, message, status: 'New'
+              });
+              localStorage.setItem('janyx_leads', JSON.stringify(leads));
+            }
 
             const waText = encodeURIComponent(
               `Hello JANYX EDU HUB!\n\nI want to book a Free 1-on-1 Trial Class.\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Curriculum:* ${curriculum}\n*Grade:* ${grade}\n*Mode:* ${mode}\n*Notes:* ${message || 'Please connect with me.'}`
@@ -1293,114 +1375,203 @@
               form.reset();
               submitBtn.innerHTML = originalText;
               submitBtn.disabled = false;
-            }, 800);
+            }, 600);
           });
         }
 
-        // ==============================================
-        // DYNAMIC STUDY MATERIALS & GOOGLE DRIVE LOADER
-        // Combines assets/data/books.json + Admin Panel localStorage (janyx_books)
-        // ==============================================
-        async function initStudyMaterials() {
-          const grid = document.getElementById('materialsGrid');
+        // 2. Student Authentication + Real-Time Study Materials from Cloud Firestore
+        const authGate = document.getElementById('materialsAuthGate');
+        const unlockedBox = document.getElementById('materialsUnlocked');
+        const grid = document.getElementById('materialsGrid');
+        const googleBtn = document.getElementById('studentGoogleBtn');
+        const emailForm = document.getElementById('studentEmailAuthForm');
+        const emailInput = document.getElementById('studentAuthEmail');
+        const passwordInput = document.getElementById('studentAuthPassword');
+        const submitBtnText = document.getElementById('studentAuthBtnText');
+        const toggleLabel = document.getElementById('studentAuthToggleLabel');
+        const toggleBtn = document.getElementById('studentAuthToggleBtn');
+        const errorBox = document.getElementById('studentAuthError');
+        const userLabel = document.getElementById('studentUserLabel');
+        const logoutBtn = document.getElementById('studentLogoutBtn');
+
+        let isRegisterMode = false;
+        let currentFilter = 'all';
+        let allBooks = [];
+        let unsubscribeBooks = null;
+
+        function showAuthError(msg) {
+          if (!errorBox) return;
+          errorBox.textContent = msg;
+          errorBox.style.display = 'block';
+        }
+
+        function clearAuthError() {
+          if (!errorBox) return;
+          errorBox.textContent = '';
+          errorBox.style.display = 'none';
+        }
+
+        function friendlyAuthError(err) {
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-closed-by-user') return 'Sign-in popup was closed before completing.';
+          if (code === 'auth/popup-blocked') return 'Popup was blocked by your browser. Please allow popups or sign in with email.';
+          if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+            return 'Incorrect email or password. New here? Click "Create Free Student Account" below.';
+          }
+          if (code === 'auth/email-already-in-use') return 'This email is already registered. Switch to Sign In instead.';
+          if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+          return (err && err.message) || 'Authentication failed. Please try again.';
+        }
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            clearAuthError();
+            if (isRegisterMode) {
+              submitBtnText.textContent = 'Create Student Account & Unlock';
+              toggleLabel.textContent = 'Already have a student account?';
+              toggleBtn.textContent = 'Sign In';
+              passwordInput.setAttribute('autocomplete', 'new-password');
+            } else {
+              submitBtnText.textContent = 'Sign In to Unlock Resources';
+              toggleLabel.textContent = 'New student at JANYX?';
+              toggleBtn.textContent = 'Create Free Student Account';
+              passwordInput.setAttribute('autocomplete', 'current-password');
+            }
+          });
+        }
+
+        if (googleBtn) {
+          googleBtn.addEventListener('click', async () => {
+            clearAuthError();
+            try {
+              const provider = new GoogleAuthProvider();
+              await signInWithPopup(auth, provider);
+            } catch (err) {
+              showAuthError(friendlyAuthError(err));
+            }
+          });
+        }
+
+        if (emailForm) {
+          emailForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAuthError();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            try {
+              if (isRegisterMode) {
+                await createUserWithEmailAndPassword(auth, email, password);
+              } else {
+                await signInWithEmailAndPassword(auth, email, password);
+              }
+            } catch (err) {
+              showAuthError(friendlyAuthError(err));
+            }
+          });
+        }
+
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
+          });
+        }
+
+        function getCategory(board) {
+          const b = (board || '').toLowerCase();
+          if (b.includes('ssc') || b.includes('hsc') || b.includes('state')) return 'state';
+          if (b.includes('jee') || b.includes('neet') || b.includes('cet') || b.includes('mht')) return 'entrance';
+          if (b.includes('ib') || b.includes('cambridge') || b.includes('igcse') || b.includes('a-level') || b.includes('caie')) return 'international';
+          if (b.includes('cbse') || b.includes('icse') || b.includes('isc')) return 'national';
+          return 'other';
+        }
+
+        function renderBooks(filter = currentFilter) {
           if (!grid) return;
+          currentFilter = filter;
+          const filtered = filter === 'all'
+            ? allBooks
+            : allBooks.filter(b => getCategory(b.board) === filter);
 
-          let allBooks = [];
-
-          // 1. Fetch default curated materials from assets/data/books.json
-          try {
-            const res = await fetch('assets/data/books.json');
-            if (res.ok) {
-              const data = await res.json();
-              if (Array.isArray(data)) allBooks = data;
-            }
-          } catch (err) {
-            console.warn('Could not load assets/data/books.json', err);
+          if (filtered.length === 0) {
+            grid.innerHTML = `
+              <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #F8FAFC; border-radius: 20px; border: 1.5px dashed var(--border);">
+                <i class="fa-solid fa-folder-open" style="font-size: 40px; color: #94A3B8; margin-bottom: 12px; display: block;"></i>
+                <h4 style="font-size: 18px; color: var(--secondary); margin-bottom: 6px;">No resources in this category yet</h4>
+                <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Contact our mentors to get instant Google Drive access to these materials.</p>
+                <a href="https://wa.me/919082315311?text=Hello%20JANYX%20EDU%20HUB%2C%20I%20am%20looking%20for%20study%20material%20for%20${encodeURIComponent(filter)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline" style="font-size: 13.5px;"><i class="fa-brands fa-whatsapp"></i> Inquire via WhatsApp</a>
+              </div>
+            `;
+            return;
           }
 
-          // 2. Merge newly published books & Google Drive links from Admin Panel (localStorage)
-          try {
-            const localBooks = JSON.parse(localStorage.getItem('janyx_books') || '[]');
-            if (Array.isArray(localBooks) && localBooks.length > 0) {
-              localBooks.forEach(lb => {
-                // If not already present in allBooks, prepend to show newest first
-                if (!allBooks.some(b => b.id === lb.id || (b.title === lb.title && b.link === lb.link))) {
-                  allBooks.unshift(lb);
-                }
-              });
-            }
-          } catch (e) {
-            console.warn('LocalStorage error reading books', e);
-          }
-
-          // Helper to map boards to tabs
-          function getCategory(board) {
-            const b = (board || '').toLowerCase();
-            if (b.includes('ssc') || b.includes('hsc') || b.includes('state')) return 'state';
-            if (b.includes('jee') || b.includes('neet') || b.includes('cet') || b.includes('mht')) return 'entrance';
-            if (b.includes('ib') || b.includes('cambridge') || b.includes('igcse') || b.includes('a-level') || b.includes('caie')) return 'international';
-            if (b.includes('cbse') || b.includes('icse') || b.includes('isc')) return 'national';
-            return 'other';
-          }
-
-          function renderBooks(filter = 'all') {
-            const filtered = filter === 'all'
-              ? allBooks
-              : allBooks.filter(b => getCategory(b.board) === filter);
-
-            if (filtered.length === 0) {
-              grid.innerHTML = `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #F8FAFC; border-radius: 20px; border: 1.5px dashed var(--border);">
-                  <i class="fa-solid fa-folder-open" style="font-size: 40px; color: #94A3B8; margin-bottom: 12px; display: block;"></i>
-                  <h4 style="font-size: 18px; color: var(--secondary); margin-bottom: 6px;">No resources in this category yet</h4>
-                  <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Contact our mentors to get instant Google Drive access to these materials.</p>
-                  <a href="https://wa.me/919082315311?text=Hello%20JANYX%20EDU%20HUB%2C%20I%20am%20looking%20for%20study%20material%20for%20${encodeURIComponent(filter)}" target="_blank" class="btn btn--outline" style="font-size: 13.5px;"><i class="fa-brands fa-whatsapp"></i> Inquire via WhatsApp</a>
+          grid.innerHTML = filtered.map(b => {
+            const safeLink = /^https?:\/\//i.test(b.link || '') ? b.link : 'https://drive.google.com/';
+            const isDrive = safeLink.includes('drive.google.com') || safeLink.includes('docs.google.com');
+            return `
+              <article class="mat-card" data-aos="fade-up">
+                <div class="mat-card__head">
+                  <div class="mat-card__icon ${isDrive ? 'drive' : ''}">
+                    <i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-file-lines'}"></i>
+                  </div>
+                  <div class="mat-card__badges">
+                    <span class="mat-badge mat-badge--board">${escapeHtml(b.board || 'Curriculum Guide')}</span>
+                    ${b.grade ? `<span class="mat-badge mat-badge--grade">${escapeHtml(b.grade)}</span>` : ''}
+                    ${b.subject ? `<span class="mat-badge mat-badge--subject">${escapeHtml(b.subject)}</span>` : ''}
+                  </div>
                 </div>
-              `;
-              return;
-            }
-
-            grid.innerHTML = filtered.map(b => {
-              const isDrive = (b.link || '').includes('drive.google.com') || (b.link || '').includes('docs.google.com');
-              const driveUrl = b.link && b.link !== '#' ? b.link : 'https://drive.google.com/';
-              return `
-                <article class="mat-card" data-aos="fade-up">
-                  <div class="mat-card__head">
-                    <div class="mat-card__icon ${isDrive ? 'drive' : ''}">
-                      <i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-file-lines'}"></i>
-                    </div>
-                    <div class="mat-card__badges">
-                      <span class="mat-badge mat-badge--board">${b.board || 'Curriculum Guide'}</span>
-                      ${b.grade ? `<span class="mat-badge mat-badge--grade">${b.grade}</span>` : ''}
-                      ${b.subject ? `<span class="mat-badge mat-badge--subject">${b.subject}</span>` : ''}
-                    </div>
-                  </div>
-                  <h3 class="mat-card__title">${b.title}</h3>
-                  <div class="mat-card__foot">
-                    <a href="${driveUrl}" target="_blank" rel="noopener noreferrer" class="btn-drive">
-                      <i class="fa-brands fa-google-drive"></i>
-                      <span>Open on Google Drive</span>
-                      <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px; margin-left: 4px;"></i>
-                    </a>
-                  </div>
-                </article>
-              `;
-            }).join('');
-          }
-
-          renderBooks('all');
-
-          // Filter tab switching
-          document.querySelectorAll('.mat-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-              document.querySelectorAll('.mat-tab').forEach(t => t.classList.remove('active'));
-              tab.classList.add('active');
-              renderBooks(tab.getAttribute('data-filter'));
-            });
-          });
+                <h3 class="mat-card__title">${escapeHtml(b.title)}</h3>
+                <div class="mat-card__foot">
+                  <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn-drive">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Open on Google Drive</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px; margin-left: 4px;"></i>
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join('');
         }
 
-        initStudyMaterials();
+        document.querySelectorAll('.mat-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.mat-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderBooks(tab.getAttribute('data-filter'));
+          });
+        });
+
+        onAuthStateChanged(auth, (user) => {
+          if (unsubscribeBooks) {
+            unsubscribeBooks();
+            unsubscribeBooks = null;
+          }
+
+          if (user) {
+            if (authGate) authGate.style.display = 'none';
+            if (unlockedBox) unlockedBox.style.display = 'block';
+            if (userLabel) userLabel.textContent = user.displayName || user.email || 'Student';
+            if (grid) {
+              grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--muted);"><i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px; display: block;"></i> Loading live Google Drive library...</div>`;
+            }
+
+            const q = query(collection(db, 'study_materials'), orderBy('createdAt', 'desc'));
+            unsubscribeBooks = onSnapshot(q, (snapshot) => {
+              allBooks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+              renderBooks(currentFilter);
+            }, (err) => {
+              console.error('Error loading study materials:', err);
+              if (grid) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; background: #FEF2F2; border-radius: 16px; color: #B91C1C;">Could not load study materials right now. Please refresh or contact support.</div>`;
+              }
+            });
+          } else {
+            allBooks = [];
+            if (grid) grid.innerHTML = '';
+            if (authGate) authGate.style.display = 'block';
+            if (unlockedBox) unlockedBox.style.display = 'none';
+          }
+        });
       });
     </script>
 </body>
