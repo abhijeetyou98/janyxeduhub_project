@@ -212,10 +212,11 @@ export function normalizeMaterial(doc = {}) {
       gradeId = 'NEET';
     }
   } else if (curriculumId === 'IB') {
-    if (gLower.includes('myp1') || gLower === 'myp 1') gradeId = 'MYP1';
-    else if (gLower.includes('myp2') || gLower === 'myp 2') gradeId = 'MYP2';
-    else if (gLower.includes('myp3') || gLower === 'myp 3') gradeId = 'MYP3';
-    else if (gLower.includes('myp4') || gLower.includes('myp5') || gLower.includes('myp 4')) gradeId = 'MYP4&5';
+    const mypSource = `${gLower} ${String(doc.title || '').toLowerCase()}`;
+    if (mypSource.includes('myp1') || mypSource.includes('myp 1')) gradeId = 'MYP1';
+    else if (mypSource.includes('myp2') || mypSource.includes('myp 2')) gradeId = 'MYP2';
+    else if (mypSource.includes('myp3') || mypSource.includes('myp 3')) gradeId = 'MYP3';
+    else if (mypSource.includes('myp4') || mypSource.includes('myp5') || mypSource.includes('myp 4') || mypSource.includes('myp 5')) gradeId = 'MYP4&5';
   } else if (curriculumId === 'AMC' || curriculumId === 'SAT') {
     gradeId = 'All Levels';
   } else {

@@ -383,6 +383,7 @@
         const viewport = $(".services__viewport", section);
         const track = $(".services__track", section);
         const cards = $$(".svc-card", section);
+        if (!viewport || !track || !cards.length) return;
         const nodes = $$(".journey-ui__nodes li", section);
         const fill = $(".journey-ui__fill", section);
         const pct = $(".journey-ui__pct", section);

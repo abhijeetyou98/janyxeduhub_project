@@ -1859,10 +1859,14 @@ body.has-drawer-open .whatsapp-float,
 
 /* 1. Prevent ANY horizontal scrolling/overflow on mobile */
 html, body {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100vw !important;
   width: 100% !important;
   position: relative;
+}
+main, section {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* 2. Topbar on mobile */
@@ -2647,7 +2651,7 @@ html, body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 
 .mat-tab {
@@ -2677,7 +2681,7 @@ html, body {
 
 .materials-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
 
@@ -3508,7 +3512,7 @@ html, body {
   display: none;
   flex-direction: column;
   gap: 12px;
-  margin: -18px auto 30px;
+  margin: 0 auto 28px;
   padding: 16px 20px;
   border-radius: 16px;
   background: #F8FAFC;
@@ -3574,9 +3578,12 @@ html, body {
 }
 
 @media (max-width: 768px) {
+  .materials-tabs {
+    margin-bottom: 20px;
+  }
   .materials-subbar {
     padding: 14px 12px;
-    margin: -12px auto 24px;
+    margin: 0 auto 22px;
   }
   .mat-tab {
     font-size: 13px;
