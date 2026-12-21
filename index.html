@@ -117,9 +117,25 @@
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
     <!-- Exact Stylesheet from Knowly Architecture -->
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/style.css?v=20261221b">
 
     <style>
+      .drawer__sub a {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .drawer__sub-hint {
+        flex-shrink: 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        background: #F1F5F9;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
       /* Brand Logo Header Tweaks */
       .logo {
         display: flex;
@@ -1192,21 +1208,20 @@
                                 <label for="boardSelect" class="form-label" style="font-size: 14px; font-weight: 700; color: #0B1B3D; margin-bottom: 8px; display: block;">Curriculum / Exam *</label>
                                 <select id="boardSelect" name="curriculum" class="form-select" style="width: 100%; padding: 14px 16px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 14px; background: #F8FAFC; color: #0F172A; outline: none; box-sizing: border-box;" required>
                                     <option value="" disabled selected>Select Board / Exam</option>
-                                    <optgroup label="State Board & Competitive Entrance">
-                                        <option value="SSC (Maharashtra Board Class 10)">SSC (Class 10th State Board)</option>
-                                        <option value="HSC (Maharashtra Board Class 12 Science/Commerce)">HSC (Class 12th State Board)</option>
-                                        <option value="JEE Main & Advanced (Engineering Prep)">JEE Main & Advanced</option>
-                                        <option value="NEET-UG (Medical Entrance Prep)">NEET-UG Medical Entrance</option>
-                                        <option value="MHT-CET (Engineering / Pharmacy)">MHT-CET Entrance Exam</option>
+                                    <optgroup label="State Board & Entrance Exams">
+                                        <option value="State Board">State Board</option>
+                                        <option value="JEE">JEE (Main &amp; Advanced)</option>
+                                        <option value="NEET">NEET-UG (Medical Entrance)</option>
+                                        <option value="MH CET">MH CET (State Entrance)</option>
                                     </optgroup>
                                     <optgroup label="International & National Curricula">
-                                        <option value="International Baccalaureate (IB)">IB (PYP / MYP / DP / IBCP)</option>
-                                        <option value="Cambridge IGCSE & A Levels">Cambridge IGCSE & A Levels</option>
-                                        <option value="CBSE Board">CBSE Board (Class 6 - 12)</option>
-                                        <option value="ICSE / ISC">ICSE & ISC Board</option>
-                                        <option value="American Curriculum & AP">American & AP Courses</option>
-                                        <option value="UK National Curriculum">UK Curriculum / GCSE</option>
-                                        <option value="SAT / ACT / Test Prep">SAT / ACT Prep & Olympiads</option>
+                                        <option value="IB">IB (MYP1 – MYP5)</option>
+                                        <option value="IGCSE">IGCSE (Cambridge)</option>
+                                        <option value="ISC">ISC Board</option>
+                                        <option value="ICSE">ICSE Board</option>
+                                        <option value="CBSE">CBSE Board</option>
+                                        <option value="AMC">AMC</option>
+                                        <option value="SAT">SAT</option>
                                     </optgroup>
                                 </select>
                             </div>
@@ -1406,7 +1421,7 @@
     ========================= -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-    <script src="assets/script.js"></script>
+    <script src="assets/script.js?v=20261221b"></script>
 
     <!-- Booking Form -> Cloud Firestore & WhatsApp Hook + Open Public Study Materials + Optional Student Portal -->
     <script type="module">
@@ -1418,7 +1433,7 @@
         getResourceTypesForGrade,
         normalizeMaterial,
         matchesMaterialFilter
-      } from './assets/js/curriculum-data.js';
+      } from './assets/js/curriculum-data.js?v=20261221b';
       import {
         GoogleAuthProvider,
         signInWithPopup,
@@ -1736,27 +1751,37 @@
           renderBooks();
         };
 
+        function getDrawerHint(currId, gradeObj) {
+          if (gradeObj.id === 'All Grades') return 'All Grades';
+          if (gradeObj.id === 'Grade 12' && currId !== 'ISC') return 'Textbooks & Notes';
+          if (gradeObj.types.length > 2) {
+            return currId === 'IB' ? 'Notes & Papers' : 'Past & Model';
+          }
+          if (gradeObj.types.length === 2 && gradeObj.types.includes('Model Paper')) {
+            return 'Notes & Model';
+          }
+          return gradeObj.types.join(' · ');
+        }
+
         function populateDrawerCurricula() {
           CURRICULA.forEach(curr => {
             const subList = document.querySelector(`.drawer__sub[data-curr-sub="${curr.id}"]`);
             if (!subList) return;
             const items = [
-              `<li><a href="#materials" class="drawer__sub-all" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="all" data-mat-type="all"><span>All ${escapeHtml(curr.shortLabel)} Resources</span><span class="drawer__sub-hint">View All</span></a></li>`
+              `<li><a href="#materials" class="drawer__sub-all" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="all" data-mat-type="all"><span>All ${escapeHtml(curr.shortLabel)} Resources</span> <span class="drawer__sub-hint">View All</span></a></li>`
             ];
             if (curr.flatTypes) {
               const g = curr.grades[0];
               g.types.forEach(t => {
                 items.push(
-                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="${escapeHtml(t)}"><span>${escapeHtml(t)}</span><span class="drawer__sub-hint">${escapeHtml(curr.shortLabel)}</span></a></li>`
+                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="${escapeHtml(t)}"><span>${escapeHtml(t)}</span> <span class="drawer__sub-hint">${escapeHtml(curr.shortLabel)}</span></a></li>`
                 );
               });
             } else {
               curr.grades.forEach(g => {
-                const hint = g.types.length > 2
-                  ? `${g.types.length} Formats`
-                  : g.types.join(' · ');
+                const hint = getDrawerHint(curr.id, g);
                 items.push(
-                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="all"><span>${escapeHtml(g.label)}</span><span class="drawer__sub-hint">${escapeHtml(hint)}</span></a></li>`
+                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="all"><span>${escapeHtml(g.label)}</span> <span class="drawer__sub-hint">${escapeHtml(hint)}</span></a></li>`
                 );
               });
             }

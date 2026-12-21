@@ -66,11 +66,11 @@
         ]
       },
       {
-        "source": "assets/data/books.json",
+        "source": "**/*.@(html|css|js|json)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, max-age=0"
+            "value": "no-cache, no-store, must-revalidate"
           }
         ]
       },

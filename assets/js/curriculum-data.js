@@ -94,9 +94,9 @@ export const CURRICULA = [
       { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks & Notes'] },
       { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks & Notes', 'Model Paper'] },
       { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 10', label: 'Grade 10 (SSC)', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
+      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
       { id: 'Grade 11', label: 'Grade 11', types: ['Textbooks & Notes'] },
-      { id: 'Grade 12', label: 'Grade 12 (HSC)', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'Grade 12', label: 'Grade 12', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
     ]
   },
   {
