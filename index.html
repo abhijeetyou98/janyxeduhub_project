@@ -231,15 +231,15 @@
                     <li class="nav__has-drop">
                         <a class="nav__link" href="#courses">Courses <i class="fa-solid fa-chevron-down nav__arrow" aria-hidden="true"></i></a>
                         <ul class="nav__drop">
-                            <li><a href="#state-boards"><strong>SSC & HSC (State Board)</strong></a></li>
-                            <li><a href="#competitive-exams"><strong>JEE · NEET · MHT-CET</strong></a></li>
-                            <li><a href="#materials"><strong>Drive Links &amp; Worksheets</strong></a></li>
-                            <li><a href="#courses">International Baccalaureate (IB)</a></li>
-                            <li><a href="#courses">Cambridge IGCSE & A Levels</a></li>
-                            <li><a href="#courses">CBSE & ICSE Boards</a></li>
-                            <li><a href="#courses">American Curriculum & AP</a></li>
-                            <li><a href="#courses">UK National Curriculum (GCSE)</a></li>
-                            <li><a href="#courses">SAT / ACT & Olympiads</a></li>
+                            <li><a href="#materials" data-mat-curr="IB"><strong>IB (MYP1 – MYP5)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="IGCSE"><strong>IGCSE (Grades 5 – 10)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="ISC"><strong>ISC (Grades 11 – 12)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="ICSE"><strong>ICSE (Grades 5 – 12)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="CBSE"><strong>CBSE (Grades 5 – 12)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="STATE BOARD"><strong>State Board (SSC &amp; HSC)</strong></a></li>
+                            <li><a href="#materials" data-mat-curr="AMC">AMC Textbooks &amp; Papers</a></li>
+                            <li><a href="#materials" data-mat-curr="SAT">SAT Papers &amp; Booklets</a></li>
+                            <li><a href="#materials" data-mat-curr="ENTRANCE EXAM"><strong>Entrance Exam (MH CET · JEE · NEET)</strong></a></li>
                         </ul>
                     </li>
                     <li><a class="nav__link" href="#materials">Study Material</a></li>
@@ -281,15 +281,46 @@
             </div>
             <button class="drawer__close" id="drawerClose" aria-label="Close menu">&times;</button>
         </div>
-        <ul class="drawer__list">
+        <ul class="drawer__list" id="drawerNavList">
             <li><a class="drawer__link" href="#home">Home</a></li>
             <li><a class="drawer__link" href="#about">About</a></li>
-            <li><a class="drawer__link" href="#competitive-exams">SSC, HSC, JEE, MHT-CET & NEET</a></li>
-            <li><a class="drawer__link" href="#courses">Courses & Curricula</a></li>
-            <li><a class="drawer__link" href="#materials">Study Material &amp; Drive Resources</a></li>
-            <li><a class="drawer__link" href="#services">Learning Modes</a></li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>IB</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="IB"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>IGCSE</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="IGCSE"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>ISC</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="ISC"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>ICSE</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="ICSE"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>CBSE</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="CBSE"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>State Board</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="STATE BOARD"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>AMC</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="AMC"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>SAT</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="SAT"></ul>
+            </li>
+            <li>
+                <button type="button" class="drawer__acc-btn" aria-expanded="false"><span>Entrance Exam</span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                <ul class="drawer__sub" data-curr-sub="ENTRANCE EXAM"></ul>
+            </li>
             <li><a class="drawer__link" href="#why">Why Learn With Us</a></li>
-            <li><a class="drawer__link" href="#journey">Learning Journey</a></li>
             <li><a class="drawer__link" href="#founders">Founders</a></li>
             <li><a class="drawer__link" href="#faq">FAQ</a></li>
             <li><a class="drawer__link" href="#contact">Contact Us</a></li>
@@ -775,14 +806,31 @@
                     </div>
                 </div>
 
-                <!-- Board Filter Tabs (Open Access for All Students) -->
-                <div class="materials-tabs" data-aos="fade-up">
+                <!-- Curriculum Tabs (Open Access for All Students) -->
+                <div class="materials-tabs" id="materialsTabs" data-aos="fade-up">
                     <button class="mat-tab active" data-filter="all">All Resources</button>
-                    <button class="mat-tab" data-filter="state">SSC &amp; HSC (State Board)</button>
-                    <button class="mat-tab" data-filter="entrance">JEE · NEET · MHT-CET</button>
-                    <button class="mat-tab" data-filter="international">IBDP &amp; Cambridge</button>
-                    <button class="mat-tab" data-filter="national">CBSE &amp; ICSE</button>
+                    <button class="mat-tab" data-filter="IB">IB</button>
+                    <button class="mat-tab" data-filter="IGCSE">IGCSE</button>
+                    <button class="mat-tab" data-filter="ISC">ISC</button>
+                    <button class="mat-tab" data-filter="ICSE">ICSE</button>
+                    <button class="mat-tab" data-filter="CBSE">CBSE</button>
+                    <button class="mat-tab" data-filter="STATE BOARD">State Board</button>
+                    <button class="mat-tab" data-filter="AMC">AMC</button>
+                    <button class="mat-tab" data-filter="SAT">SAT</button>
+                    <button class="mat-tab" data-filter="ENTRANCE EXAM">Entrance Exam</button>
                     <button class="mat-tab" data-filter="saved" id="savedFilterTab" style="display: none;"><i class="fa-solid fa-bookmark"></i> Saved (<span id="savedCountBadge">0</span>)</button>
+                </div>
+
+                <!-- Nested Grade & Resource Type Filters (Populated per Curriculum) -->
+                <div class="materials-subbar" id="materialsSubbar" aria-label="Grade and Resource Type Filters">
+                    <div class="materials-subbar__row" id="materialsGradeRow">
+                        <span class="materials-subbar__label" id="materialsGradeLabel">Grade</span>
+                        <div class="materials-subbar__row" id="materialsGradePills"></div>
+                    </div>
+                    <div class="materials-subbar__row" id="materialsTypeRow">
+                        <span class="materials-subbar__label">Notes &amp; Papers</span>
+                        <div class="materials-subbar__row" id="materialsTypePills"></div>
+                    </div>
                 </div>
 
                 <!-- Live Dynamic Resources Grid (Populated in real time from Cloud Firestore + starter fallback) -->
@@ -1364,6 +1412,14 @@
     <script type="module">
       import { auth, db } from './assets/js/firebase-config.js';
       import {
+        CURRICULA,
+        getCurriculumById,
+        getGradesForCurriculum,
+        getResourceTypesForGrade,
+        normalizeMaterial,
+        matchesMaterialFilter
+      } from './assets/js/curriculum-data.js';
+      import {
         GoogleAuthProvider,
         signInWithPopup,
         signInWithEmailAndPassword,
@@ -1474,10 +1530,17 @@
         const statusBox = document.getElementById('studentAuthStatus');
 
         let isRegisterMode = false;
-        let currentFilter = 'all';
+        let filterState = { curriculum: 'all', grade: 'all', resourceType: 'all' };
         let allBooks = [];
         let fallbackBooks = [];
         let currentUser = null;
+
+        const subbarEl = document.getElementById('materialsSubbar');
+        const gradeRowEl = document.getElementById('materialsGradeRow');
+        const gradeLabelEl = document.getElementById('materialsGradeLabel');
+        const gradePillsEl = document.getElementById('materialsGradePills');
+        const typeRowEl = document.getElementById('materialsTypeRow');
+        const typePillsEl = document.getElementById('materialsTypePills');
 
         function getBookmarkKey() {
           return currentUser ? `janyx_saved_${currentUser.uid}` : 'janyx_saved_guest';
@@ -1654,12 +1717,12 @@
             if (openModalBtn) openModalBtn.style.display = 'inline-flex';
             if (logoutBtn) logoutBtn.style.display = 'none';
             if (savedFilterTab) savedFilterTab.style.display = 'none';
-            if (currentFilter === 'saved') {
-              currentFilter = 'all';
-              document.querySelectorAll('.mat-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-filter') === 'all'));
+            if (filterState.curriculum === 'saved') {
+              setMaterialFilter({ curriculum: 'all', grade: 'all', resourceType: 'all' });
+              return;
             }
           }
-          renderBooks(currentFilter);
+          renderBooks();
         });
 
         window.toggleMaterialBookmark = (itemId) => {
@@ -1670,36 +1733,113 @@
           else saved.push(idStr);
           localStorage.setItem(getBookmarkKey(), JSON.stringify(saved));
           updateSavedBadge();
-          renderBooks(currentFilter);
+          renderBooks();
         };
 
-        function getCategory(board) {
-          const b = (board || '').toLowerCase();
-          if (b.includes('ssc') || b.includes('hsc') || b.includes('state')) return 'state';
-          if (b.includes('jee') || b.includes('neet') || b.includes('cet') || b.includes('mht')) return 'entrance';
-          if (b.includes('ib') || b.includes('cambridge') || b.includes('igcse') || b.includes('a-level') || b.includes('caie')) return 'international';
-          if (b.includes('cbse') || b.includes('icse') || b.includes('isc')) return 'national';
-          return 'other';
+        function populateDrawerCurricula() {
+          CURRICULA.forEach(curr => {
+            const subList = document.querySelector(`.drawer__sub[data-curr-sub="${curr.id}"]`);
+            if (!subList) return;
+            const items = [
+              `<li><a href="#materials" class="drawer__sub-all" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="all" data-mat-type="all"><span>All ${escapeHtml(curr.shortLabel)} Resources</span><span class="drawer__sub-hint">View All</span></a></li>`
+            ];
+            if (curr.flatTypes) {
+              const g = curr.grades[0];
+              g.types.forEach(t => {
+                items.push(
+                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="${escapeHtml(t)}"><span>${escapeHtml(t)}</span><span class="drawer__sub-hint">${escapeHtml(curr.shortLabel)}</span></a></li>`
+                );
+              });
+            } else {
+              curr.grades.forEach(g => {
+                const hint = g.types.length > 2
+                  ? `${g.types.length} Formats`
+                  : g.types.join(' · ');
+                items.push(
+                  `<li><a href="#materials" data-mat-curr="${escapeHtml(curr.id)}" data-mat-grade="${escapeHtml(g.id)}" data-mat-type="all"><span>${escapeHtml(g.label)}</span><span class="drawer__sub-hint">${escapeHtml(hint)}</span></a></li>`
+                );
+              });
+            }
+            subList.innerHTML = items.join('');
+          });
         }
 
-        function renderBooks(filter = currentFilter) {
+        function renderSubFilters() {
+          if (!subbarEl || !gradePillsEl || !typePillsEl) return;
+          const curr = getCurriculumById(filterState.curriculum);
+          if (!curr) {
+            subbarEl.classList.remove('is-visible');
+            return;
+          }
+          subbarEl.classList.add('is-visible');
+
+          if (curr.flatTypes) {
+            gradeRowEl.style.display = 'none';
+          } else {
+            gradeRowEl.style.display = 'flex';
+            if (gradeLabelEl) gradeLabelEl.textContent = curr.gradeLabel || 'Grade';
+            const gradeButtons = [
+              `<button type="button" class="mat-subtab ${filterState.grade === 'all' ? 'active' : ''}" data-grade-pill="all">All ${escapeHtml(curr.shortLabel)}</button>`,
+              ...curr.grades.map(g =>
+                `<button type="button" class="mat-subtab ${filterState.grade === g.id ? 'active' : ''}" data-grade-pill="${escapeHtml(g.id)}">${escapeHtml(g.label)}</button>`
+              )
+            ];
+            gradePillsEl.innerHTML = gradeButtons.join('');
+          }
+
+          const allowedTypes = getResourceTypesForGrade(curr.id, filterState.grade);
+          if (filterState.resourceType !== 'all' && !allowedTypes.includes(filterState.resourceType)) {
+            filterState.resourceType = 'all';
+          }
+          if (allowedTypes.length > 0) {
+            typeRowEl.style.display = 'flex';
+            typePillsEl.innerHTML = [
+              `<button type="button" class="mat-subtab mat-subtab--type ${filterState.resourceType === 'all' ? 'active' : ''}" data-type-pill="all">All Types</button>`,
+              ...allowedTypes.map(t =>
+                `<button type="button" class="mat-subtab mat-subtab--type ${filterState.resourceType === t ? 'active' : ''}" data-type-pill="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+              )
+            ].join('');
+          } else {
+            typeRowEl.style.display = 'none';
+          }
+        }
+
+        function setMaterialFilter({ curriculum = filterState.curriculum, grade = 'all', resourceType = 'all' } = {}) {
+          const curr = getCurriculumById(curriculum);
+          filterState = {
+            curriculum: curriculum,
+            grade: curr && curr.flatTypes ? 'All Levels' : grade,
+            resourceType
+          };
+          document.querySelectorAll('.mat-tab').forEach(t => {
+            t.classList.toggle('active', t.getAttribute('data-filter') === filterState.curriculum);
+          });
+          renderSubFilters();
+          renderBooks();
+        }
+
+        function renderBooks() {
           if (!grid) return;
-          currentFilter = filter;
           const activeList = allBooks.length > 0 ? allBooks : fallbackBooks;
           const savedIds = getSavedIds();
-          const filtered = filter === 'all'
+          const filtered = filterState.curriculum === 'all'
             ? activeList
-            : filter === 'saved'
+            : filterState.curriculum === 'saved'
               ? activeList.filter(b => savedIds.includes(String(b.id)))
-              : activeList.filter(b => getCategory(b.board) === filter);
+              : activeList.filter(b => matchesMaterialFilter(b, filterState));
 
           if (filtered.length === 0) {
+            const pathParts = [];
+            if (filterState.curriculum !== 'all' && filterState.curriculum !== 'saved') pathParts.push(filterState.curriculum);
+            if (filterState.grade && filterState.grade !== 'all' && filterState.grade !== 'All Levels') pathParts.push(filterState.grade);
+            if (filterState.resourceType && filterState.resourceType !== 'all') pathParts.push(filterState.resourceType);
+            const pathText = pathParts.length ? pathParts.join(' · ') : 'this selection';
             grid.innerHTML = `
               <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #F8FAFC; border-radius: 20px; border: 1.5px dashed var(--border);">
                 <i class="fa-solid fa-folder-open" style="font-size: 40px; color: #94A3B8; margin-bottom: 12px; display: block;"></i>
-                <h4 style="font-size: 18px; color: var(--secondary); margin-bottom: 6px;">No resources in this category yet</h4>
-                <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Contact our mentors to get instant Google Drive access to these materials.</p>
-                <a href="https://wa.me/919082315311?text=Hello%20JANYX%20EDU%20HUB%2C%20I%20am%20looking%20for%20study%20material%20for%20${encodeURIComponent(filter)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline" style="font-size: 13.5px;"><i class="fa-brands fa-whatsapp"></i> Inquire via WhatsApp</a>
+                <h4 style="font-size: 18px; color: var(--secondary); margin-bottom: 6px;">No notes or papers uploaded for ${escapeHtml(pathText)} yet</h4>
+                <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Ask our academic mentors for instant Google Drive access to these ${escapeHtml(pathText)} materials.</p>
+                <a href="https://wa.me/919082315311?text=${encodeURIComponent('Hello JANYX EDU HUB, I am looking for study material for ' + pathText)}" target="_blank" rel="noopener noreferrer" class="btn btn--outline" style="font-size: 13.5px;"><i class="fa-brands fa-whatsapp"></i> Request via WhatsApp</a>
               </div>
             `;
             return;
@@ -1709,6 +1849,11 @@
             const safeLink = /^https?:\/\//i.test(b.link || '') ? b.link : 'https://drive.google.com/';
             const isDrive = safeLink.includes('drive.google.com') || safeLink.includes('docs.google.com');
             const isSaved = savedIds.includes(String(b.id));
+            const norm = normalizeMaterial(b);
+            const currObj = getCurriculumById(norm.curriculumId);
+            const displayBoard = currObj ? currObj.label : (b.board || 'Curriculum Guide');
+            const displayGrade = b.grade && b.grade !== 'All Levels' && b.grade !== 'All Grades' ? b.grade : '';
+            const displayType = b.resourceType || norm.resourceTypeId || '';
             return `
               <article class="mat-card" data-aos="fade-up">
                 <div class="mat-card__head">
@@ -1716,8 +1861,9 @@
                     <i class="${isDrive ? 'fa-brands fa-google-drive' : 'fa-solid fa-file-lines'}"></i>
                   </div>
                   <div class="mat-card__badges">
-                    <span class="mat-badge mat-badge--board">${escapeHtml(b.board || 'Curriculum Guide')}</span>
-                    ${b.grade ? `<span class="mat-badge mat-badge--grade">${escapeHtml(b.grade)}</span>` : ''}
+                    <span class="mat-badge mat-badge--board">${escapeHtml(displayBoard)}</span>
+                    ${displayGrade ? `<span class="mat-badge mat-badge--grade">${escapeHtml(displayGrade)}</span>` : ''}
+                    ${displayType ? `<span class="mat-badge mat-badge--type">${escapeHtml(displayType)}</span>` : ''}
                     ${b.subject ? `<span class="mat-badge mat-badge--subject">${escapeHtml(b.subject)}</span>` : ''}
                   </div>
                   <button type="button" class="mat-card__bookmark ${isSaved ? 'is-saved' : ''}" onclick="toggleMaterialBookmark('${escapeHtml(b.id)}')" title="${isSaved ? 'Remove bookmark' : 'Save bookmark'}">
@@ -1737,12 +1883,47 @@
           }).join('');
         }
 
+        populateDrawerCurricula();
+
         document.querySelectorAll('.mat-tab').forEach(tab => {
           tab.addEventListener('click', () => {
-            document.querySelectorAll('.mat-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            renderBooks(tab.getAttribute('data-filter'));
+            setMaterialFilter({
+              curriculum: tab.getAttribute('data-filter'),
+              grade: 'all',
+              resourceType: 'all'
+            });
           });
+        });
+
+        if (gradePillsEl) {
+          gradePillsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-grade-pill]');
+            if (!btn) return;
+            setMaterialFilter({
+              curriculum: filterState.curriculum,
+              grade: btn.getAttribute('data-grade-pill'),
+              resourceType: 'all'
+            });
+          });
+        }
+
+        if (typePillsEl) {
+          typePillsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-type-pill]');
+            if (!btn) return;
+            filterState.resourceType = btn.getAttribute('data-type-pill');
+            renderSubFilters();
+            renderBooks();
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          const jumpLink = e.target.closest('[data-mat-curr]');
+          if (!jumpLink) return;
+          const currId = jumpLink.getAttribute('data-mat-curr');
+          const gradeId = jumpLink.getAttribute('data-mat-grade') || 'all';
+          const typeId = jumpLink.getAttribute('data-mat-type') || 'all';
+          setMaterialFilter({ curriculum: currId, grade: gradeId, resourceType: typeId });
         });
 
         async function loadFallbackStarter() {
@@ -1755,7 +1936,7 @@
           } catch (err) {
             console.warn('Starter books fallback unavailable:', err);
           }
-          renderBooks(currentFilter);
+          renderBooks();
         }
 
         loadFallbackStarter();
@@ -1764,10 +1945,10 @@
           const q = query(collection(db, 'study_materials'), orderBy('createdAt', 'desc'));
           onSnapshot(q, (snapshot) => {
             allBooks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            renderBooks(currentFilter);
+            renderBooks();
           }, (err) => {
             console.warn('Firestore study materials listener warning:', err);
-            renderBooks(currentFilter);
+            renderBooks();
           });
         }
       });

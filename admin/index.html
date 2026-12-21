@@ -671,9 +671,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>Title & Description</th>
-                  <th>Curriculum / Board</th>
-                  <th>Grade / Level</th>
+                  <th>Title &amp; Description</th>
+                  <th>Curriculum</th>
+                  <th>Grade / Exam</th>
+                  <th>Resource Type</th>
                   <th>Subject</th>
                   <th>Resource Link</th>
                   <th>Actions</th>
@@ -831,29 +832,23 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Curriculum / Board *</label>
-            <select id="bookBoard" class="form-control" required>
-              <option value="HSC (Maharashtra State Board)">HSC (Maharashtra State Board - Class 11/12)</option>
-              <option value="SSC (Maharashtra State Board)">SSC (Maharashtra State Board - Class 10)</option>
-              <option value="JEE (Main & Advanced)">JEE Main &amp; Advanced (IIT / NIT)</option>
-              <option value="NEET-UG (Medical Entrance)">NEET-UG (Medical Entrance)</option>
-              <option value="MHT-CET (Engineering / Pharmacy)">MHT-CET (State Entrance)</option>
-              <option value="International Baccalaureate (IB)">IB (PYP / MYP / DP)</option>
-              <option value="Cambridge (IGCSE & A Levels)">Cambridge IGCSE / A-Levels</option>
-              <option value="CBSE Board">CBSE Board</option>
-              <option value="ICSE / ISC Board">ICSE / ISC</option>
-              <option value="American Curriculum & AP">American &amp; AP</option>
-              <option value="General Reference / Worksheets">General Reference / Worksheets</option>
-            </select>
+            <label class="form-label">Curriculum *</label>
+            <select id="bookBoard" class="form-control" required></select>
           </div>
           <div class="form-group">
-            <label class="form-label">Grade / Level *</label>
-            <input type="text" id="bookGrade" class="form-control" placeholder="e.g. Class 12 / Grade 11-12" required>
+            <label class="form-label" id="bookGradeLabel">Grade / Track *</label>
+            <select id="bookGrade" class="form-control" required></select>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Subject *</label>
-          <input type="text" id="bookSubject" class="form-control" placeholder="e.g. Physics / Mathematics / Chemistry" required>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Resource Type *</label>
+            <select id="bookResourceType" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject (Optional)</label>
+            <input type="text" id="bookSubject" class="form-control" placeholder="e.g. Physics / Mathematics / All Subjects">
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Google Drive Link / Download URL *</label>
@@ -942,6 +937,13 @@
        ============================================== -->
   <script type="module">
     import { auth, db } from '../assets/js/firebase-config.js';
+    import {
+      CURRICULA,
+      getCurriculumById,
+      getGradesForCurriculum,
+      getResourceTypesForGrade,
+      normalizeMaterial
+    } from '../assets/js/curriculum-data.js';
     import {
       GoogleAuthProvider,
       signInWithPopup,
@@ -1042,7 +1044,10 @@
 
     window.openModal = (id) => document.getElementById(id).classList.add('active');
     window.closeModal = (id) => document.getElementById(id).classList.remove('active');
-    window.openBookModal = () => window.openModal('bookModal');
+    window.openBookModal = () => {
+      syncBookFormCascades();
+      window.openModal('bookModal');
+    };
     window.openActivityModal = () => window.openModal('activityModal');
     window.openTutorModal = () => window.openModal('tutorModal');
     window.openLeadModal = () => showToast('New student inquiries submitted on the homepage appear here automatically!');
@@ -1114,11 +1119,16 @@
       booksBody.innerHTML = currentBooks.map(b => {
         const safeLink = /^https?:\/\//i.test(b.link || '') ? b.link : 'https://drive.google.com/';
         const isDrive = safeLink.includes('drive.google.com') || safeLink.includes('docs.google.com');
+        const norm = normalizeMaterial(b);
+        const currObj = getCurriculumById(norm.curriculumId);
+        const boardLabel = currObj ? currObj.label : b.board;
+        const typeLabel = b.resourceType || norm.resourceTypeId || '-';
         return `
         <tr>
           <td><strong>${escapeHtml(b.title)}</strong></td>
-          <td><span class="badge" style="background:#EEF2FF; color:#4F46E5;">${escapeHtml(b.board)}</span></td>
-          <td>${escapeHtml(b.grade || '-')}</td>
+          <td><span class="badge" style="background:#EEF2FF; color:#4F46E5;">${escapeHtml(boardLabel)}</span></td>
+          <td>${escapeHtml(b.grade || norm.gradeId || '-')}</td>
+          <td><span class="badge" style="background:#FEF3C7; color:#92400E;">${escapeHtml(typeLabel)}</span></td>
           <td>${escapeHtml(b.subject || '-')}</td>
           <td>
             <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--secondary); font-weight:600; display:inline-flex; align-items:center; gap:6px;">
@@ -1129,7 +1139,7 @@
           <td><button class="btn btn-danger" onclick="deleteBook('${escapeHtml(b.id)}')" style="padding:4px 8px; font-size:11px;" title="Delete"><i class="fa-solid fa-trash"></i></button></td>
         </tr>
       `;
-      }).join('') || '<tr><td colspan="6" style="text-align:center; padding:20px;">No study materials in Cloud Firestore yet. Click "Add New Book / Material" or "Import Starter Pack".</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="text-align:center; padding:20px;">No study materials in Cloud Firestore yet. Click "Add New Book / Material" or "Import Starter Pack".</td></tr>';
 
       // Render Activities
       const actBody = document.getElementById('activitiesTableBody');
@@ -1294,6 +1304,54 @@
       a.click();
     };
 
+    // Cascading Selectors for Upload Study Material Modal
+    const bookBoardSel = document.getElementById('bookBoard');
+    const bookGradeSel = document.getElementById('bookGrade');
+    const bookGradeLabel = document.getElementById('bookGradeLabel');
+    const bookTypeSel = document.getElementById('bookResourceType');
+
+    function populateBookCurricula() {
+      if (!bookBoardSel) return;
+      bookBoardSel.innerHTML = CURRICULA.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`
+      ).join('');
+    }
+
+    function syncBookFormCascades(preferredCurr, preferredGrade) {
+      if (!bookBoardSel || !bookGradeSel || !bookTypeSel) return;
+      if (!bookBoardSel.options.length) populateBookCurricula();
+      if (preferredCurr) bookBoardSel.value = preferredCurr;
+      const currId = bookBoardSel.value || CURRICULA[0].id;
+      const curr = getCurriculumById(currId) || CURRICULA[0];
+      if (bookGradeLabel) bookGradeLabel.textContent = `${curr.gradeLabel || 'Grade'} *`;
+
+      const grades = getGradesForCurriculum(curr.id);
+      const prevGrade = preferredGrade || bookGradeSel.value;
+      bookGradeSel.innerHTML = grades.map(g =>
+        `<option value="${escapeHtml(g.id)}">${escapeHtml(g.label)}</option>`
+      ).join('');
+      if (prevGrade && grades.some(g => g.id === prevGrade)) {
+        bookGradeSel.value = prevGrade;
+      }
+
+      const activeGrade = bookGradeSel.value;
+      const types = getResourceTypesForGrade(curr.id, activeGrade);
+      const prevType = bookTypeSel.value;
+      bookTypeSel.innerHTML = types.map(t =>
+        `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`
+      ).join('');
+      if (prevType && types.includes(prevType)) {
+        bookTypeSel.value = prevType;
+      }
+    }
+
+    if (bookBoardSel) {
+      populateBookCurricula();
+      syncBookFormCascades();
+      bookBoardSel.addEventListener('change', () => syncBookFormCascades(bookBoardSel.value, null));
+      bookGradeSel.addEventListener('change', () => syncBookFormCascades(bookBoardSel.value, bookGradeSel.value));
+    }
+
     // Form Submissions -> Cloud Firestore
     document.getElementById('bookForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1301,11 +1359,15 @@
       if (rawLink && !/^https?:\/\//i.test(rawLink)) {
         rawLink = 'https://' + rawLink;
       }
+      const chosenBoard = document.getElementById('bookBoard').value.trim().slice(0, 100);
+      const chosenGrade = document.getElementById('bookGrade').value.trim().slice(0, 80);
+      const chosenType = document.getElementById('bookResourceType').value.trim().slice(0, 80);
       try {
         await addDoc(collection(db, 'study_materials'), {
           title: document.getElementById('bookTitle').value.trim().slice(0, 200),
-          board: document.getElementById('bookBoard').value.trim().slice(0, 100),
-          grade: document.getElementById('bookGrade').value.trim().slice(0, 80),
+          board: chosenBoard,
+          grade: chosenGrade,
+          resourceType: chosenType,
           subject: document.getElementById('bookSubject').value.trim().slice(0, 80),
           link: rawLink.slice(0, 1000),
           createdBy: 'JANYX Mentor',
@@ -1313,6 +1375,7 @@
         });
         window.closeModal('bookModal');
         e.target.reset();
+        syncBookFormCascades(chosenBoard, chosenGrade);
         showToast('Published to Cloud! All students can now access this Google Drive link.');
       } catch (err) {
         console.error(err);

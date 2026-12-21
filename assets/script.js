@@ -116,19 +116,28 @@
             if (e.key === "Escape" && drawer.classList.contains("is-open")) { close(); burger.focus(); }
         });
 
-        // Close on link click (event delegation)
+        // Close on link click + delegated accordion toggle
         drawer.addEventListener("click", (e) => {
-            if (e.target.closest("a")) close();
-        });
-
-        // Accordion dropdowns
-        $$(".drawer__acc-btn", drawer).forEach((btn) => {
-            const sub = btn.nextElementSibling;
-            btn.addEventListener("click", () => {
-                const expanded = btn.getAttribute("aria-expanded") === "true";
-                btn.setAttribute("aria-expanded", String(!expanded));
+            const link = e.target.closest("a");
+            if (link) {
+                close();
+                return;
+            }
+            const accBtn = e.target.closest(".drawer__acc-btn");
+            if (accBtn) {
+                const sub = accBtn.nextElementSibling;
+                if (!sub) return;
+                const expanded = accBtn.getAttribute("aria-expanded") === "true";
+                // Collapse sibling accordions so the drawer stays compact on phones
+                $$(".drawer__acc-btn", drawer).forEach((otherBtn) => {
+                    if (otherBtn !== accBtn && otherBtn.getAttribute("aria-expanded") === "true") {
+                        otherBtn.setAttribute("aria-expanded", "false");
+                        if (otherBtn.nextElementSibling) otherBtn.nextElementSibling.style.height = "0px";
+                    }
+                });
+                accBtn.setAttribute("aria-expanded", String(!expanded));
                 sub.style.height = expanded ? "0px" : sub.scrollHeight + "px";
-            });
+            }
         });
     }
 
@@ -260,6 +269,7 @@
         const section = $(".prog");
         if (!section) return;
         const items = $$(".prog__item", section);
+        if (!items.length) return;
         const slides = $$(".prog__slide", section);
         const stage = $(".prog__stage", section);
         const boards = $$(".prog__board", section);

@@ -19,6 +19,7 @@ rules_version = '2';
 //   - board: string (required, 2..100 chars)
 //   - grade: string (optional, 0..80 chars)
 //   - subject: string (optional, 0..80 chars)
+//   - resourceType: string (optional, 0..80 chars)
 //   - link: string (required, 8..1000 chars, must match '^https?://.*')
 //   - createdAt: timestamp (optional, immutable on update if set)
 //   - createdBy: string (optional, 0..150 chars, immutable on update if set)
@@ -137,13 +138,14 @@ service cloud.firestore {
 
     function isValidStudyMaterial(data) {
       return hasOnlyAllowedFields(data, [
-               'title', 'board', 'grade', 'subject', 'link', 'createdAt', 'createdBy'
+               'title', 'board', 'grade', 'subject', 'resourceType', 'link', 'createdAt', 'createdBy'
              ]) &&
              hasRequiredFields(data, ['title', 'board', 'link']) &&
              validStringLength(data, 'title', 2, 200) &&
              validStringLength(data, 'board', 2, 100) &&
              isValidOptionalString(data, 'grade', 0, 80) &&
              isValidOptionalString(data, 'subject', 0, 80) &&
+             isValidOptionalString(data, 'resourceType', 0, 80) &&
              isValidOptionalString(data, 'createdBy', 0, 150) &&
              isValidOptionalTimestamp(data, 'createdAt') &&
              isValidHttpUrl(data.link, 8, 1000);
