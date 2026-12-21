@@ -557,12 +557,21 @@
         if (!cursor || !finePointer || reducedMotion) return;
         document.documentElement.classList.add("has-cursor");
         const label = $(".cursor__label", cursor);
-        let mx = -100, my = -100, x = -100, y = -100;
+        let mx = -120, my = -120, x = -120, y = -120, hasMoved = false;
 
-        document.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+        document.addEventListener("mousemove", (e) => {
+            mx = e.clientX;
+            my = e.clientY;
+            if (!hasMoved) {
+                hasMoved = true;
+                x = mx;
+                y = my;
+            }
+            cursor.classList.remove("is-hidden");
+        }, { passive: true });
         const loop = () => {
-            x = lerp(x, mx, 0.22);
-            y = lerp(y, my, 0.22);
+            x = lerp(x, mx, 0.24);
+            y = lerp(y, my, 0.24);
             cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
             requestAnimationFrame(loop);
         };
