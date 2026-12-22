@@ -616,26 +616,30 @@
        FAQ ACCORDION
     ========================= */
     function initFAQ() {
-        const items = $$(".faq-item");
+        const items = $$(".faq__item, .faq-item");
+        if (!items.length) return;
         const setOpen = (item, open) => {
-            const q = $(".faq-item__q", item);
-            const a = $(".faq-item__a", item);
+            const q = $(".faq__q, .faq-item__q", item);
+            const a = $(".faq__a, .faq-item__a", item);
+            if (!q || !a) return;
             item.classList.toggle("is-open", open);
             q.setAttribute("aria-expanded", String(open));
             a.style.height = open ? a.scrollHeight + "px" : "0px";
         };
         items.forEach((item) => {
-            $(".faq-item__q", item).addEventListener("click", () => {
+            const q = $(".faq__q, .faq-item__q", item);
+            if (!q) return;
+            q.addEventListener("click", () => {
                 const willOpen = !item.classList.contains("is-open");
                 items.forEach((other) => other !== item && setOpen(other, false));
                 setOpen(item, willOpen);
             });
         });
-        if (items[0]) setOpen(items[0], true);
+        items.forEach((item, idx) => setOpen(item, idx === 0));
         window.addEventListener("resize", () => {
             items.filter((i) => i.classList.contains("is-open")).forEach((i) => {
-                const a = $(".faq-item__a", i);
-                a.style.height = a.scrollHeight + "px";
+                const a = $(".faq__a, .faq-item__a", i);
+                if (a) a.style.height = a.scrollHeight + "px";
             });
         });
     }

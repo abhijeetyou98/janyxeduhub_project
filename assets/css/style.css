@@ -282,46 +282,53 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
+  gap: 1rem;
+  height: 76px;
 }
 
 .logo-wrapper {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.7rem;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .logo-img {
-  height: 60px;
+  height: 50px;
   width: auto;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .logo-text-box {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .logo-brand-title {
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--primary-navy);
   letter-spacing: 0.03em;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .logo-brand-sub {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--secondary-gold-dark);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.15rem;
 }
 
 .nav-item {
@@ -329,10 +336,11 @@ ul {
 }
 
 .nav-link {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
   padding: 0.5rem 0;
+  white-space: nowrap;
 }
 
 .nav-link:hover, .nav-link.active {
@@ -342,7 +350,12 @@ ul {
 .nav-cta-group {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.nav-cta-group .btn {
+  white-space: nowrap;
 }
 
 .mobile-menu-btn {
@@ -1577,6 +1590,25 @@ ul {
 }
 
 @media (max-width: 640px) {
+  .nav-container {
+    height: 68px;
+  }
+  .logo-img {
+    height: 40px;
+  }
+  .logo-brand-title {
+    font-size: 1.02rem;
+  }
+  .logo-brand-sub {
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+  }
+  .nav-cta-group .btn-outline-gold {
+    display: none;
+  }
+  .footer {
+    padding-bottom: 5.5rem;
+  }
   .hero-content h1 {
     font-size: 2.35rem;
   }
