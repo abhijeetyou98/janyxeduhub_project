@@ -11,10 +11,10 @@ export const CURRICULA = [
     drawerLabel: 'IB',
     gradeLabel: 'Program / Grade',
     grades: [
-      { id: 'MYP1', label: 'MYP1', types: ['Textbooks', 'Worksheet'] },
-      { id: 'MYP2', label: 'MYP2', types: ['Textbooks', 'Worksheet'] },
-      { id: 'MYP3', label: 'MYP3', types: ['Textbooks', 'Worksheet'] },
-      { id: 'MYP4&5', label: 'MYP4&5', types: ['Textbooks', 'Worksheet', 'Model Paper', 'Past Year Paper'] }
+      { id: 'MYP1', label: 'MYP1', types: ['Textbooks', 'Notes', 'Worksheet', 'Paper Solution'] },
+      { id: 'MYP2', label: 'MYP2', types: ['Textbooks', 'Notes', 'Worksheet', 'Paper Solution'] },
+      { id: 'MYP3', label: 'MYP3', types: ['Textbooks', 'Notes', 'Worksheet', 'Paper Solution'] },
+      { id: 'MYP4&5', label: 'MYP4&5', types: ['Textbooks', 'Notes', 'Worksheet', 'Model Paper', 'Past Year Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -24,13 +24,13 @@ export const CURRICULA = [
     drawerLabel: 'IGCSE',
     gradeLabel: 'Grade',
     grades: [
-      { id: 'All Grades', label: 'Textbooks & Notes', types: ['Textbooks & Notes'] },
-      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks & Notes'] },
-      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks & Notes'] },
-      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks & Notes'] },
-      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'All Grades', label: 'All Grades (General)', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -38,11 +38,13 @@ export const CURRICULA = [
     label: 'ISC',
     shortLabel: 'ISC',
     drawerLabel: 'ISC',
-    gradeLabel: 'Grade',
+    gradeLabel: 'Grade / Stream',
     grades: [
-      { id: 'All Grades', label: 'Textbooks & Notes (General)', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
-      { id: 'Grade 11', label: 'Grade 11', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
-      { id: 'Grade 12', label: 'Grade 12', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'All Grades', label: 'All Grades (General)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Science)', label: 'Grade 11 (Science)', types: ['Textbooks', 'Notes', 'Model Paper', 'Past Year Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Commerce)', label: 'Grade 11 (Commerce)', types: ['Textbooks', 'Notes', 'Model Paper', 'Past Year Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Science)', label: 'Grade 12 (Science)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Commerce)', label: 'Grade 12 (Commerce)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -50,17 +52,19 @@ export const CURRICULA = [
     label: 'ICSE',
     shortLabel: 'ICSE',
     drawerLabel: 'ICSE',
-    gradeLabel: 'Grade',
+    gradeLabel: 'Grade / Stream',
     grades: [
-      { id: 'All Grades', label: 'Textbooks & Notes', types: ['Textbooks & Notes'] },
-      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks & Notes'] },
-      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks & Notes'] },
-      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks & Notes'] },
-      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
-      { id: 'Grade 11', label: 'Grade 11', types: ['Textbooks & Notes'] },
-      { id: 'Grade 12', label: 'Grade 12', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'All Grades', label: 'All Grades (General)', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Science)', label: 'Grade 11 (Science)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Commerce)', label: 'Grade 11 (Commerce)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Science)', label: 'Grade 12 (Science)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Commerce)', label: 'Grade 12 (Commerce)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -68,17 +72,19 @@ export const CURRICULA = [
     label: 'CBSE',
     shortLabel: 'CBSE',
     drawerLabel: 'CBSE',
-    gradeLabel: 'Grade',
+    gradeLabel: 'Grade / Stream',
     grades: [
-      { id: 'All Grades', label: 'Textbooks & Notes', types: ['Textbooks & Notes'] },
-      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks & Notes'] },
-      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks & Notes'] },
-      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks & Notes'] },
-      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
-      { id: 'Grade 11', label: 'Grade 11', types: ['Textbooks & Notes'] },
-      { id: 'Grade 12', label: 'Grade 12', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'All Grades', label: 'All Grades (General)', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Science)', label: 'Grade 11 (Science)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Commerce)', label: 'Grade 11 (Commerce)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Science)', label: 'Grade 12 (Science)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Commerce)', label: 'Grade 12 (Commerce)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -86,17 +92,19 @@ export const CURRICULA = [
     label: 'State Board',
     shortLabel: 'State Board',
     drawerLabel: 'State Board',
-    gradeLabel: 'Grade',
+    gradeLabel: 'Grade / Stream',
     grades: [
-      { id: 'All Grades', label: 'Textbooks & Notes', types: ['Textbooks & Notes'] },
-      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks & Notes'] },
-      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks & Notes'] },
-      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks & Notes'] },
-      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks & Notes', 'Model Paper'] },
-      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] },
-      { id: 'Grade 11', label: 'Grade 11', types: ['Textbooks & Notes'] },
-      { id: 'Grade 12', label: 'Grade 12', types: ['Textbooks & Notes', 'Past Year Paper', 'Model Paper'] }
+      { id: 'All Grades', label: 'All Grades (General)', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 5', label: 'Grade 5', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 6', label: 'Grade 6', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 7', label: 'Grade 7', types: ['Textbooks', 'Notes', 'Paper', 'Paper Solution'] },
+      { id: 'Grade 8', label: 'Grade 8', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 9', label: 'Grade 9', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 10', label: 'Grade 10', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Science)', label: 'Grade 11 (Science)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 11 (Commerce)', label: 'Grade 11 (Commerce)', types: ['Textbooks', 'Notes', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Science)', label: 'Grade 12 (Science)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] },
+      { id: 'Grade 12 (Commerce)', label: 'Grade 12 (Commerce)', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Model Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -107,7 +115,7 @@ export const CURRICULA = [
     gradeLabel: 'Level',
     flatTypes: true,
     grades: [
-      { id: 'All Levels', label: 'All AMC Levels', types: ['Textbooks', 'Past Year Paper'] }
+      { id: 'All Levels', label: 'All AMC Levels', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Paper Solution'] }
     ]
   },
   {
@@ -118,7 +126,7 @@ export const CURRICULA = [
     gradeLabel: 'Level',
     flatTypes: true,
     grades: [
-      { id: 'All Levels', label: 'All SAT Sections', types: ['Past Year Paper', 'Booklet'] }
+      { id: 'All Levels', label: 'All SAT Sections', types: ['Textbooks', 'Notes', 'Past Year Paper', 'Booklet', 'Paper Solution'] }
     ]
   },
   {
@@ -128,9 +136,9 @@ export const CURRICULA = [
     drawerLabel: 'Entrance Exam',
     gradeLabel: 'Exam',
     grades: [
-      { id: 'MH CET', label: 'MH CET', types: ['Notes & Tricks', 'Model Paper', 'Past Year Paper'] },
-      { id: 'JEE', label: 'JEE', types: ['Notes & Tricks', 'Model Paper', 'Past Year Paper'] },
-      { id: 'NEET', label: 'NEET', types: ['Notes & Tricks', 'Model Paper', 'Past Year Paper'] }
+      { id: 'MH CET', label: 'MH CET', types: ['Notes & Tricks', 'Textbooks', 'Model Paper', 'Past Year Paper', 'Paper Solution'] },
+      { id: 'JEE', label: 'JEE', types: ['Notes & Tricks', 'Textbooks', 'Model Paper', 'Past Year Paper', 'Paper Solution'] },
+      { id: 'NEET', label: 'NEET', types: ['Notes & Tricks', 'Textbooks', 'Model Paper', 'Past Year Paper', 'Paper Solution'] }
     ]
   }
 ];
@@ -220,13 +228,18 @@ export function normalizeMaterial(doc = {}) {
   } else if (curriculumId === 'AMC' || curriculumId === 'SAT') {
     gradeId = 'All Levels';
   } else {
+    const hasSci = gLower.includes('science');
+    const hasCom = gLower.includes('commerce');
     const numMatch = gLower.match(/\b(5|6|7|8|9|10|11|12)\b/);
     if (numMatch && !gLower.includes('&')) {
-      gradeId = `Grade ${numMatch[1]}`;
+      const n = numMatch[1];
+      if ((n === '11' || n === '12') && hasSci) gradeId = `Grade ${n} (Science)`;
+      else if ((n === '11' || n === '12') && hasCom) gradeId = `Grade ${n} (Commerce)`;
+      else gradeId = `Grade ${n}`;
     } else if (gLower.includes('ssc') && !gLower.includes('hsc')) {
       gradeId = 'Grade 10';
     } else if (gLower.includes('hsc') && !gLower.includes('ssc')) {
-      gradeId = 'Grade 12';
+      gradeId = hasCom ? 'Grade 12 (Commerce)' : hasSci ? 'Grade 12 (Science)' : 'Grade 12';
     } else if (!rawGrade || gLower.includes('textbook') || gLower.includes('all')) {
       gradeId = 'All Grades';
     }
@@ -236,7 +249,9 @@ export function normalizeMaterial(doc = {}) {
   let resourceTypeId = rawType;
   if (!resourceTypeId) {
     const titleLower = String(doc.title || '').toLowerCase();
-    if (titleLower.includes('past') || titleLower.includes('pyq') || titleLower.includes('solved paper')) {
+    if (titleLower.includes('solution') || titleLower.includes('solved')) {
+      resourceTypeId = 'Paper Solution';
+    } else if (titleLower.includes('past') || titleLower.includes('pyq')) {
       resourceTypeId = 'Past Year Paper';
     } else if (titleLower.includes('model') || titleLower.includes('practice test')) {
       resourceTypeId = 'Model Paper';
@@ -246,10 +261,12 @@ export function normalizeMaterial(doc = {}) {
       resourceTypeId = 'Booklet';
     } else if (titleLower.includes('trick') || (curriculumId === 'ENTRANCE EXAM' && titleLower.includes('formula'))) {
       resourceTypeId = 'Notes & Tricks';
-    } else if (curriculumId === 'IB' || curriculumId === 'AMC') {
-      resourceTypeId = 'Textbooks';
+    } else if (titleLower.includes('note')) {
+      resourceTypeId = 'Notes';
+    } else if (titleLower.includes('paper')) {
+      resourceTypeId = 'Paper';
     } else {
-      resourceTypeId = 'Textbooks & Notes';
+      resourceTypeId = 'Textbooks';
     }
   }
 
@@ -273,13 +290,23 @@ export function matchesMaterialFilter(doc, { curriculum = 'all', grade = 'all', 
     const rawGradeLower = String(doc.grade || '').toLowerCase();
 
     if (targetNorm === 'all grades') {
-      if (gNorm !== 'all grades' && norm.resourceTypeId.toLowerCase() !== 'textbooks & notes') {
+      if (gNorm !== 'all grades') return false;
+    } else {
+      const targetStream = targetNorm.includes('science') ? 'science' : targetNorm.includes('commerce') ? 'commerce' : null;
+      const docStream = gNorm.includes('science') || rawGradeLower.includes('science')
+        ? 'science'
+        : gNorm.includes('commerce') || rawGradeLower.includes('commerce')
+          ? 'commerce'
+          : null;
+
+      // If both specify different streams (Science vs Commerce), do not cross-match
+      if (targetStream && docStream && targetStream !== docStream) {
         return false;
       }
-    } else {
+
       const gradeNum = targetNorm.match(/\b(5|6|7|8|9|10|11|12)\b/)?.[1];
       const matchesExact = gNorm === targetNorm || rawGradeLower === targetNorm;
-      const matchesComboGrade = gradeNum ? new RegExp(`\\b${gradeNum}\\b`).test(rawGradeLower) : false;
+      const matchesComboGrade = gradeNum ? new RegExp(`\\b${gradeNum}\\b`).test(rawGradeLower) || new RegExp(`\\b${gradeNum}\\b`).test(gNorm) : false;
       if (!matchesExact && !matchesComboGrade) {
         return false;
       }
@@ -290,7 +317,13 @@ export function matchesMaterialFilter(doc, { curriculum = 'all', grade = 'all', 
     const rTarget = resourceType.toLowerCase();
     const rNorm = norm.resourceTypeId.toLowerCase();
     if (rNorm !== rTarget) {
-      return false;
+      // Backward compatibility for existing docs saved as "Textbooks & Notes"
+      const isLegacyCombo = rNorm === 'textbooks & notes' && (rTarget === 'textbooks' || rTarget === 'notes');
+      const isSolutionAlias = (rTarget === 'paper solution' || rTarget === 'solution') && rNorm.includes('solution');
+      const isPaperAlias = rTarget === 'paper' && rNorm.includes('paper') && !rNorm.includes('solution');
+      if (!isLegacyCombo && !isSolutionAlias && !isPaperAlias) {
+        return false;
+      }
     }
   }
 

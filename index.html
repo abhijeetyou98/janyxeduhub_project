@@ -117,7 +117,7 @@
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
     <!-- Exact Stylesheet from Knowly Architecture -->
-    <link rel="stylesheet" href="assets/style.css?v=20261222c">
+    <link rel="stylesheet" href="assets/style.css?v=20261223a">
 
     <style>
       .drawer__sub a {
@@ -522,6 +522,33 @@
                         <div class="hero__nav">
                             <button class="hero__arrow hero__arrow--prev" aria-label="Previous slide"><i class="fa-solid fa-arrow-left"></i></button>
                             <button class="hero__arrow hero__arrow--next" aria-label="Next slide"><i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================
+             CHRISTMAS & NEW YEAR FESTIVE OFFER BANNER
+        ========================= -->
+        <section class="festive-offer" id="festive-offer" aria-label="Christmas and New Year Special Tuition Offer">
+            <div class="container">
+                <div class="festive-offer__card">
+                    <div class="festive-offer__media">
+                        <video class="festive-offer__video" src="assets/media/christmas-new-year-offer.mp4" autoplay loop muted playsinline preload="auto" aria-label="JANYX EDU HUB Christmas and New Year Tuition Offer Animation"></video>
+                    </div>
+                    <div class="festive-offer__content">
+                        <span class="festive-offer__badge"><i class="fa-solid fa-gift" aria-hidden="true"></i> Limited-Time Christmas &amp; New Year Offer</span>
+                        <h2 class="festive-offer__title">Give Your Child the Best Education This <em>Festive Season</em></h2>
+                        <p class="festive-offer__desc">Special festive plans for <strong>1-to-1 Home Tuition</strong>, <strong>Group Tuition</strong>, and <strong>Live Online Classes</strong> across IB, IGCSE, ICSE, ISC, CBSE &amp; State Board (Grades 5–12 Science &amp; Commerce).</p>
+                        <div class="festive-offer__pills">
+                            <span><i class="fa-solid fa-house-user"></i> Home Tuition: ₹15,000 / ₹21,000 mo</span>
+                            <span><i class="fa-solid fa-users"></i> Group Tuition: ₹7,000 / ₹9,000 mo</span>
+                            <span><i class="fa-solid fa-laptop"></i> Online Tuition: ₹11,000 / ₹15,000 mo</span>
+                        </div>
+                        <div class="festive-offer__actions">
+                            <a href="#enquiry" class="btn btn--primary"><i class="fa-solid fa-calendar-check"></i> Claim Offer &amp; Book Demo</a>
+                            <a href="https://wa.me/919082315311?text=Hello%20JANYX%20EDU%20HUB%2C%20I%20would%20like%20to%20know%20more%20about%20the%20Christmas%20%26%20New%20Year%20Tuition%20Offer." target="_blank" rel="noopener noreferrer" class="btn-whatsapp-confirm"><i class="fa-brands fa-whatsapp"></i> WhatsApp for Offer</a>
                         </div>
                     </div>
                 </div>
@@ -1257,13 +1284,15 @@
                                 <label for="gradeSelect" class="form-label" style="font-size: 14px; font-weight: 700; color: #0B1B3D; margin-bottom: 8px; display: block;">Grade / Class *</label>
                                 <select id="gradeSelect" name="grade" class="form-select" style="width: 100%; padding: 14px 16px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 14px; background: #F8FAFC; color: #0F172A; outline: none; box-sizing: border-box;" required>
                                     <option value="" disabled selected>Select Grade</option>
-                                    <option value="Class 10 (SSC / IGCSE / CBSE / ICSE)">Class 10 (Board Exam Year)</option>
-                                    <option value="Class 12 (HSC / A-Level / IBDP / CBSE)">Class 12 (Senior Board Year)</option>
-                                    <option value="Class 11 (Junior College / IBDP 1)">Class 11</option>
-                                    <option value="Class 9 (Pre-Board)">Class 9</option>
+                                    <option value="Class 12 (Science)">Class 12 — Science</option>
+                                    <option value="Class 12 (Commerce)">Class 12 — Commerce</option>
+                                    <option value="Class 11 (Science)">Class 11 — Science</option>
+                                    <option value="Class 11 (Commerce)">Class 11 — Commerce</option>
+                                    <option value="Class 10 (Board Exam Year)">Class 10 (Board Exam Year)</option>
+                                    <option value="Class 9 (Pre-Board)">Class 9 (Pre-Board)</option>
                                     <option value="Grade 6 - 8 (Middle School)">Grade 6 - 8 (Middle School)</option>
-                                    <option value="Grade 1 - 5 (Primary)">Grade 1 - 5 (Primary)</option>
-                                    <option value="Dropper / Repeater (JEE/NEET/CET)">Dropper / Repeater (JEE/NEET/CET)</option>
+                                    <option value="Grade 5 (Primary)">Grade 5</option>
+                                    <option value="Dropper / Repeater (JEE/NEET/CET)">Dropper / Repeater (JEE / NEET / MH CET)</option>
                                 </select>
                             </div>
                         </div>
@@ -1461,7 +1490,7 @@
         getResourceTypesForGrade,
         normalizeMaterial,
         matchesMaterialFilter
-      } from './assets/js/curriculum-data.js?v=20261221b';
+      } from './assets/js/curriculum-data.js?v=20261223a';
       import {
         GoogleAuthProvider,
         signInWithPopup,
@@ -1800,14 +1829,13 @@
 
         function getDrawerHint(currId, gradeObj) {
           if (gradeObj.id === 'All Grades') return 'All Grades';
-          if (gradeObj.id === 'Grade 12' && currId !== 'ISC') return 'Textbooks & Notes';
-          if (gradeObj.types.length > 2) {
-            return currId === 'IB' ? 'Notes & Papers' : 'Past & Model';
-          }
-          if (gradeObj.types.length === 2 && gradeObj.types.includes('Model Paper')) {
-            return 'Notes & Model';
-          }
-          return gradeObj.types.join(' · ');
+          if (gradeObj.id.includes('Science')) return 'Science';
+          if (gradeObj.id.includes('Commerce')) return 'Commerce';
+          if (currId === 'ENTRANCE EXAM') return 'Notes · Papers';
+          if (currId === 'IB') return gradeObj.id === 'MYP4&5' ? 'Notes · Papers' : 'Books · Notes';
+          if (gradeObj.types.includes('Past Year Paper')) return 'Books · Papers';
+          if (gradeObj.types.includes('Model Paper')) return 'Books · Model';
+          return 'Books · Notes';
         }
 
         function populateDrawerCurricula() {
