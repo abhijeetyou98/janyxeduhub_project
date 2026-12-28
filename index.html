@@ -117,7 +117,7 @@
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
     <!-- Exact Stylesheet from Knowly Architecture -->
-    <link rel="stylesheet" href="assets/style.css?v=20261228b">
+    <link rel="stylesheet" href="assets/style.css?v=20261228c">
 
     <style>
       .drawer__sub a {
@@ -295,6 +295,9 @@
             </nav>
 
             <div class="header__actions">
+                <button type="button" class="header__search-btn" id="headerSearchBtn" aria-label="Search books, notes, and study materials" title="Search Books &amp; Notes">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </button>
                 <a class="header__phone hide-sm" href="tel:+919082315311">
                     <i class="fa-solid fa-phone" aria-hidden="true"></i>
                     <span>+91 90823 15311</span>
@@ -875,6 +878,29 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Instant Search Bar for Books, Notes, Textbooks, Workbooks & Drive Links -->
+                <form class="materials-search" id="materialsSearchForm" role="search" aria-label="Search study materials" data-aos="fade-up">
+                    <div class="materials-search__field">
+                        <i class="fa-solid fa-magnifying-glass materials-search__icon" aria-hidden="true"></i>
+                        <input
+                            type="search"
+                            id="materialsSearchInput"
+                            class="materials-search__input"
+                            placeholder="Search books, notes, textbooks, workbooks, subjects, or grades..."
+                            autocomplete="off"
+                            aria-label="Search books, notes, textbooks, workbooks, subjects, or grades"
+                        >
+                        <button type="button" class="materials-search__clear" id="materialsSearchClear" aria-label="Clear search" style="display: none;">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="materials-search__btn" id="materialsSearchBtn">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <span>Search</span>
+                    </button>
+                </form>
+                <div class="materials-search__status" id="materialsSearchStatus" aria-live="polite" style="display: none;"></div>
 
                 <!-- Curriculum Tabs (Open Access for All Students) -->
                 <div class="materials-tabs" id="materialsTabs" data-aos="fade-up">
@@ -1637,11 +1663,49 @@
         const statusBox = document.getElementById('studentAuthStatus');
 
         let isRegisterMode = false;
-        let filterState = { curriculum: 'all', grade: 'all', resourceType: 'all', subject: 'all' };
+        let filterState = { curriculum: 'all', grade: 'all', resourceType: 'all', subject: 'all', search: '' };
         let visibleMaterialLimit = 12;
         let allBooks = [];
         let fallbackBooks = [];
         let currentUser = null;
+
+        const headerSearchBtn = document.getElementById('headerSearchBtn');
+        const searchFormEl = document.getElementById('materialsSearchForm');
+        const searchInputEl = document.getElementById('materialsSearchInput');
+        const searchClearEl = document.getElementById('materialsSearchClear');
+        const searchStatusEl = document.getElementById('materialsSearchStatus');
+
+        if (headerSearchBtn && searchInputEl) {
+          headerSearchBtn.addEventListener('click', () => {
+            const matSection = document.getElementById('materials');
+            if (matSection) matSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => searchInputEl.focus({ preventScroll: true }), 420);
+          });
+        }
+
+        function applySearchQuery(q) {
+          filterState.search = String(q || '').trim();
+          visibleMaterialLimit = 12;
+          if (searchClearEl) searchClearEl.style.display = filterState.search ? 'inline-flex' : 'none';
+          renderBooks();
+        }
+
+        if (searchInputEl) {
+          searchInputEl.addEventListener('input', () => applySearchQuery(searchInputEl.value));
+        }
+        if (searchFormEl) {
+          searchFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            applySearchQuery(searchInputEl ? searchInputEl.value : '');
+          });
+        }
+        if (searchClearEl && searchInputEl) {
+          searchClearEl.addEventListener('click', () => {
+            searchInputEl.value = '';
+            applySearchQuery('');
+            searchInputEl.focus();
+          });
+        }
 
         const subjectSelectEl = document.getElementById('materialsSubjectSelect');
         const subjectChipsEl = document.getElementById('materialsSubjectChips');
@@ -1989,7 +2053,8 @@
             curriculum: curriculum,
             grade: curr && curr.flatTypes ? 'All Levels' : grade,
             resourceType,
-            subject: subject || 'all'
+            subject: subject || 'all',
+            search: filterState.search || ''
           };
           document.querySelectorAll('.mat-tab').forEach(t => {
             t.classList.toggle('active', t.getAttribute('data-filter') === filterState.curriculum);
@@ -2002,12 +2067,45 @@
           if (!grid) return;
           const activeList = allBooks.length > 0 ? allBooks : fallbackBooks;
           const savedIds = getSavedIds();
-          const filtered = filterState.curriculum === 'saved'
+          const searchTokens = (filterState.search || '')
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+
+          const matchesSearch = (b) => {
+            if (!searchTokens.length) return true;
+            const norm = normalizeMaterial(b);
+            const haystack = [
+              b.title,
+              b.board,
+              b.grade,
+              b.subject,
+              b.resourceType,
+              norm.curriculumId,
+              norm.gradeId,
+              norm.resourceTypeId
+            ].join(' ').toLowerCase();
+            return searchTokens.every(tok => haystack.includes(tok));
+          };
+
+          const filtered = (filterState.curriculum === 'saved'
             ? activeList.filter(b => savedIds.includes(String(b.id)))
-            : activeList.filter(b => matchesMaterialFilter(b, filterState));
+            : activeList.filter(b => matchesMaterialFilter(b, filterState))
+          ).filter(matchesSearch);
+
+          if (searchStatusEl) {
+            if (searchTokens.length) {
+              searchStatusEl.style.display = 'block';
+              searchStatusEl.innerHTML = `Found <strong>${filtered.length}</strong> matching resource${filtered.length === 1 ? '' : 's'} for "<strong>${escapeHtml(filterState.search)}</strong>"`;
+            } else {
+              searchStatusEl.style.display = 'none';
+              searchStatusEl.textContent = '';
+            }
+          }
 
           if (filtered.length === 0) {
             const pathParts = [];
+            if (filterState.search) pathParts.push(`"${filterState.search}"`);
             if (filterState.curriculum !== 'all' && filterState.curriculum !== 'saved') pathParts.push(filterState.curriculum);
             if (filterState.grade && filterState.grade !== 'all' && filterState.grade !== 'All Levels') pathParts.push(filterState.grade);
             if (filterState.resourceType && filterState.resourceType !== 'all') pathParts.push(filterState.resourceType);

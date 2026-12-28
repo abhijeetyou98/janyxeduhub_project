@@ -667,6 +667,9 @@
               <button type="button" class="btn btn-outline" onclick="downloadBooksJSON()"><i class="fa-solid fa-download"></i> Export JSON</button>
             </div>
           </div>
+          <div style="margin-bottom: 16px;">
+            <input type="search" id="adminBooksSearch" class="form-control" placeholder="Search study materials by title, curriculum, grade, resource type, or subject..." style="max-width: 480px;">
+          </div>
           <div style="overflow-x: auto;">
             <table>
               <thead>
@@ -1123,7 +1126,15 @@
 
       // Render Books / Study Materials
       const booksBody = document.getElementById('booksTableBody');
-      booksBody.innerHTML = currentBooks.map(b => {
+      const bookQuery = (document.getElementById('adminBooksSearch')?.value || '').trim().toLowerCase();
+      const filteredAdminBooks = bookQuery
+        ? currentBooks.filter(b => {
+            const norm = normalizeMaterial(b);
+            const hay = [b.title, b.board, b.grade, b.resourceType, b.subject, norm.curriculumId, norm.gradeId, norm.resourceTypeId].join(' ').toLowerCase();
+            return bookQuery.split(/\s+/).every(t => hay.includes(t));
+          })
+        : currentBooks;
+      booksBody.innerHTML = filteredAdminBooks.map(b => {
         const safeLink = /^https?:\/\//i.test(b.link || '') ? b.link : 'https://drive.google.com/';
         const isDrive = safeLink.includes('drive.google.com') || safeLink.includes('docs.google.com');
         const norm = normalizeMaterial(b);
@@ -1371,6 +1382,11 @@
       const isOther = bookSubjectSel.value === 'Other';
       bookSubjectOtherWrap.style.display = isOther ? 'block' : 'none';
       if (!isOther && bookSubjectOtherInput) bookSubjectOtherInput.value = '';
+    }
+
+    const adminBooksSearchEl = document.getElementById('adminBooksSearch');
+    if (adminBooksSearchEl) {
+      adminBooksSearchEl.addEventListener('input', () => renderAllTables());
     }
 
     if (bookSubjectSel) {
