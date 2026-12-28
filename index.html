@@ -117,7 +117,7 @@
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
     <!-- Exact Stylesheet from Knowly Architecture -->
-    <link rel="stylesheet" href="assets/style.css?v=20261228a">
+    <link rel="stylesheet" href="assets/style.css?v=20261228b">
 
     <style>
       .drawer__sub a {
@@ -904,15 +904,17 @@
                     <div class="materials-subject-chips" id="materialsSubjectChips" role="group" aria-label="Subject quick filter buttons"></div>
                 </div>
 
-                <!-- Nested Grade & Resource Type Filters (Populated per Curriculum) -->
+                <!-- Nested Grade & Resource Type Filters (Pills on Desktop, Compact Dropdowns on Mobile) -->
                 <div class="materials-subbar" id="materialsSubbar" aria-label="Grade and Resource Type Filters">
                     <div class="materials-subbar__row" id="materialsGradeRow">
                         <span class="materials-subbar__label" id="materialsGradeLabel">Grade</span>
-                        <div class="materials-subbar__row" id="materialsGradePills"></div>
+                        <div class="materials-subbar__row materials-desktop-only" id="materialsGradePills"></div>
+                        <select id="materialsGradeSelect" class="materials-subject-select materials-mobile-only" aria-label="Select grade or stream"></select>
                     </div>
                     <div class="materials-subbar__row" id="materialsTypeRow">
                         <span class="materials-subbar__label">Notes &amp; Papers</span>
-                        <div class="materials-subbar__row" id="materialsTypePills"></div>
+                        <div class="materials-subbar__row materials-desktop-only" id="materialsTypePills"></div>
+                        <select id="materialsTypeSelect" class="materials-subject-select materials-mobile-only" aria-label="Select resource type"></select>
                     </div>
                 </div>
 
@@ -1687,8 +1689,10 @@
         const gradeRowEl = document.getElementById('materialsGradeRow');
         const gradeLabelEl = document.getElementById('materialsGradeLabel');
         const gradePillsEl = document.getElementById('materialsGradePills');
+        const gradeSelectEl = document.getElementById('materialsGradeSelect');
         const typeRowEl = document.getElementById('materialsTypeRow');
         const typePillsEl = document.getElementById('materialsTypePills');
+        const typeSelectEl = document.getElementById('materialsTypeSelect');
 
         function getBookmarkKey() {
           return currentUser ? `janyx_saved_${currentUser.uid}` : 'janyx_saved_guest';
@@ -1935,15 +1939,23 @@
           } else {
             gradeRowEl.style.display = 'flex';
             if (gradeLabelEl) gradeLabelEl.textContent = curr.gradeLabel || 'Grade';
+            const visibleGrades = curr.grades.filter(g => g.id !== 'All Grades');
             const gradeButtons = [
               `<button type="button" class="mat-subtab ${filterState.grade === 'all' ? 'active' : ''}" data-grade-pill="all">All ${escapeHtml(curr.shortLabel)}</button>`,
-              ...curr.grades
-                .filter(g => g.id !== 'All Grades')
-                .map(g =>
-                  `<button type="button" class="mat-subtab ${filterState.grade === g.id ? 'active' : ''}" data-grade-pill="${escapeHtml(g.id)}">${escapeHtml(g.label)}</button>`
-                )
+              ...visibleGrades.map(g =>
+                `<button type="button" class="mat-subtab ${filterState.grade === g.id ? 'active' : ''}" data-grade-pill="${escapeHtml(g.id)}">${escapeHtml(g.label)}</button>`
+              )
             ];
             gradePillsEl.innerHTML = gradeButtons.join('');
+            if (gradeSelectEl) {
+              gradeSelectEl.innerHTML = [
+                `<option value="all">All ${escapeHtml(curr.shortLabel)}</option>`,
+                ...visibleGrades.map(g =>
+                  `<option value="${escapeHtml(g.id)}">${escapeHtml(g.label)}</option>`
+                )
+              ].join('');
+              gradeSelectEl.value = filterState.grade;
+            }
           }
 
           const allowedTypes = getResourceTypesForGrade(curr.id, filterState.grade);
@@ -1958,6 +1970,13 @@
                 `<button type="button" class="mat-subtab mat-subtab--type ${filterState.resourceType === t ? 'active' : ''}" data-type-pill="${escapeHtml(t)}">${escapeHtml(t)}</button>`
               )
             ].join('');
+            if (typeSelectEl) {
+              typeSelectEl.innerHTML = [
+                '<option value="all">All Types</option>',
+                ...allowedTypes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
+              ].join('');
+              typeSelectEl.value = filterState.resourceType;
+            }
           } else {
             typeRowEl.style.display = 'none';
           }
@@ -2092,6 +2111,25 @@
             const btn = e.target.closest('[data-type-pill]');
             if (!btn) return;
             filterState.resourceType = btn.getAttribute('data-type-pill');
+            renderSubFilters();
+            renderBooks();
+          });
+        }
+
+        if (gradeSelectEl) {
+          gradeSelectEl.addEventListener('change', () => {
+            setMaterialFilter({
+              curriculum: filterState.curriculum,
+              grade: gradeSelectEl.value || 'all',
+              resourceType: 'all'
+            });
+          });
+        }
+
+        if (typeSelectEl) {
+          typeSelectEl.addEventListener('change', () => {
+            visibleMaterialLimit = 12;
+            filterState.resourceType = typeSelectEl.value || 'all';
             renderSubFilters();
             renderBooks();
           });
