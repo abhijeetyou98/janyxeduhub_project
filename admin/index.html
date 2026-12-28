@@ -847,8 +847,14 @@
           </div>
           <div class="form-group">
             <label class="form-label">Subject (Optional)</label>
-            <input type="text" id="bookSubject" class="form-control" placeholder="e.g. Physics / Mathematics / All Subjects">
+            <select id="bookSubject" class="form-control">
+              <option value="">-- Select Subject (Optional) --</option>
+            </select>
           </div>
+        </div>
+        <div class="form-group" id="bookSubjectOtherWrap" style="display: none;">
+          <label class="form-label">Custom Subject Name</label>
+          <input type="text" id="bookSubjectOther" class="form-control" placeholder="Type subject name (e.g. Computer Science, Sanskrit, Statistics)">
         </div>
         <div class="form-group">
           <label class="form-label">Google Drive Link / Download URL *</label>
@@ -939,11 +945,12 @@
     import { auth, db } from '../assets/js/firebase-config.js';
     import {
       CURRICULA,
+      SUBJECT_GROUPS,
       getCurriculumById,
       getGradesForCurriculum,
       getResourceTypesForGrade,
       normalizeMaterial
-    } from '../assets/js/curriculum-data.js?v=20261223a';
+    } from '../assets/js/curriculum-data.js?v=20261228a';
     import {
       GoogleAuthProvider,
       signInWithPopup,
@@ -1345,6 +1352,32 @@
       }
     }
 
+    const bookSubjectSel = document.getElementById('bookSubject');
+    const bookSubjectOtherWrap = document.getElementById('bookSubjectOtherWrap');
+    const bookSubjectOtherInput = document.getElementById('bookSubjectOther');
+
+    function populateBookSubjects() {
+      if (!bookSubjectSel) return;
+      bookSubjectSel.innerHTML = [
+        '<option value="">-- Select Subject (Optional) --</option>',
+        ...SUBJECT_GROUPS.map(g =>
+          `<optgroup label="${escapeHtml(g.label)}">${g.items.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}</optgroup>`
+        )
+      ].join('');
+    }
+
+    function toggleCustomSubjectInput() {
+      if (!bookSubjectSel || !bookSubjectOtherWrap) return;
+      const isOther = bookSubjectSel.value === 'Other';
+      bookSubjectOtherWrap.style.display = isOther ? 'block' : 'none';
+      if (!isOther && bookSubjectOtherInput) bookSubjectOtherInput.value = '';
+    }
+
+    if (bookSubjectSel) {
+      populateBookSubjects();
+      bookSubjectSel.addEventListener('change', toggleCustomSubjectInput);
+    }
+
     if (bookBoardSel) {
       populateBookCurricula();
       syncBookFormCascades();
@@ -1362,19 +1395,23 @@
       const chosenBoard = document.getElementById('bookBoard').value.trim().slice(0, 100);
       const chosenGrade = document.getElementById('bookGrade').value.trim().slice(0, 80);
       const chosenType = document.getElementById('bookResourceType').value.trim().slice(0, 80);
+      const selectedSubject = (bookSubjectSel ? bookSubjectSel.value : '').trim();
+      const customSubject = (bookSubjectOtherInput ? bookSubjectOtherInput.value : '').trim();
+      const finalSubject = (selectedSubject === 'Other' ? (customSubject || 'Other') : selectedSubject).slice(0, 80);
       try {
         await addDoc(collection(db, 'study_materials'), {
           title: document.getElementById('bookTitle').value.trim().slice(0, 200),
           board: chosenBoard,
           grade: chosenGrade,
           resourceType: chosenType,
-          subject: document.getElementById('bookSubject').value.trim().slice(0, 80),
+          subject: finalSubject,
           link: rawLink.slice(0, 1000),
           createdBy: 'JANYX Mentor',
           createdAt: serverTimestamp()
         });
         window.closeModal('bookModal');
         e.target.reset();
+        toggleCustomSubjectInput();
         syncBookFormCascades(chosenBoard, chosenGrade);
         showToast('Published to Cloud! All students can now access this Google Drive link.');
       } catch (err) {

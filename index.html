@@ -117,7 +117,7 @@
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
     <!-- Exact Stylesheet from Knowly Architecture -->
-    <link rel="stylesheet" href="assets/style.css?v=20261223a">
+    <link rel="stylesheet" href="assets/style.css?v=20261228a">
 
     <style>
       .drawer__sub a {
@@ -891,6 +891,19 @@
                     <button class="mat-tab" data-filter="saved" id="savedFilterTab" style="display: none;"><i class="fa-solid fa-bookmark"></i> Saved (<span id="savedCountBadge">0</span>)</button>
                 </div>
 
+                <!-- Mobile & Desktop Quick Subject Picker (Swipeable Chips + Grouped Quick Select) -->
+                <div class="materials-subject-bar" data-aos="fade-up" aria-label="Filter study materials by subject">
+                    <div class="materials-subject-bar__top">
+                        <span class="materials-subject-bar__label">
+                            <i class="fa-solid fa-book-open" aria-hidden="true"></i> Subject:
+                        </span>
+                        <select id="materialsSubjectSelect" class="materials-subject-select" aria-label="Quick select subject">
+                            <option value="all">All Subjects</option>
+                        </select>
+                    </div>
+                    <div class="materials-subject-chips" id="materialsSubjectChips" role="group" aria-label="Subject quick filter buttons"></div>
+                </div>
+
                 <!-- Nested Grade & Resource Type Filters (Populated per Curriculum) -->
                 <div class="materials-subbar" id="materialsSubbar" aria-label="Grade and Resource Type Filters">
                     <div class="materials-subbar__row" id="materialsGradeRow">
@@ -1485,12 +1498,14 @@
       import { auth, db } from './assets/js/firebase-config.js';
       import {
         CURRICULA,
+        SUBJECTS,
+        SUBJECT_GROUPS,
         getCurriculumById,
         getGradesForCurriculum,
         getResourceTypesForGrade,
         normalizeMaterial,
         matchesMaterialFilter
-      } from './assets/js/curriculum-data.js?v=20261223a';
+      } from './assets/js/curriculum-data.js?v=20261228a';
       import {
         GoogleAuthProvider,
         signInWithPopup,
@@ -1620,11 +1635,53 @@
         const statusBox = document.getElementById('studentAuthStatus');
 
         let isRegisterMode = false;
-        let filterState = { curriculum: 'all', grade: 'all', resourceType: 'all' };
+        let filterState = { curriculum: 'all', grade: 'all', resourceType: 'all', subject: 'all' };
         let visibleMaterialLimit = 12;
         let allBooks = [];
         let fallbackBooks = [];
         let currentUser = null;
+
+        const subjectSelectEl = document.getElementById('materialsSubjectSelect');
+        const subjectChipsEl = document.getElementById('materialsSubjectChips');
+
+        function syncSubjectUI(activeSubject) {
+          if (subjectSelectEl) subjectSelectEl.value = activeSubject;
+          if (subjectChipsEl) {
+            subjectChipsEl.querySelectorAll('[data-subject-chip]').forEach(btn => {
+              btn.classList.toggle('active', btn.getAttribute('data-subject-chip') === activeSubject);
+            });
+          }
+        }
+
+        if (subjectSelectEl) {
+          subjectSelectEl.innerHTML = [
+            '<option value="all">All Subjects</option>',
+            ...SUBJECT_GROUPS.map(g =>
+              `<optgroup label="${escapeHtml(g.label)}">${g.items.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}</optgroup>`
+            )
+          ].join('');
+          subjectSelectEl.addEventListener('change', () => {
+            visibleMaterialLimit = 12;
+            filterState.subject = subjectSelectEl.value || 'all';
+            syncSubjectUI(filterState.subject);
+            renderBooks();
+          });
+        }
+
+        if (subjectChipsEl) {
+          subjectChipsEl.innerHTML = [
+            '<button type="button" class="mat-chip active" data-subject-chip="all">All Subjects</button>',
+            ...SUBJECTS.map(s => `<button type="button" class="mat-chip" data-subject-chip="${escapeHtml(s)}">${escapeHtml(s)}</button>`)
+          ].join('');
+          subjectChipsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-subject-chip]');
+            if (!btn) return;
+            visibleMaterialLimit = 12;
+            filterState.subject = btn.getAttribute('data-subject-chip') || 'all';
+            syncSubjectUI(filterState.subject);
+            renderBooks();
+          });
+        }
 
         const subbarEl = document.getElementById('materialsSubbar');
         const gradeRowEl = document.getElementById('materialsGradeRow');
@@ -1906,13 +1963,14 @@
           }
         }
 
-        function setMaterialFilter({ curriculum = filterState.curriculum, grade = 'all', resourceType = 'all' } = {}) {
+        function setMaterialFilter({ curriculum = filterState.curriculum, grade = 'all', resourceType = 'all', subject = filterState.subject } = {}) {
           const curr = getCurriculumById(curriculum);
           visibleMaterialLimit = 12;
           filterState = {
             curriculum: curriculum,
             grade: curr && curr.flatTypes ? 'All Levels' : grade,
-            resourceType
+            resourceType,
+            subject: subject || 'all'
           };
           document.querySelectorAll('.mat-tab').forEach(t => {
             t.classList.toggle('active', t.getAttribute('data-filter') === filterState.curriculum);
@@ -1925,17 +1983,16 @@
           if (!grid) return;
           const activeList = allBooks.length > 0 ? allBooks : fallbackBooks;
           const savedIds = getSavedIds();
-          const filtered = filterState.curriculum === 'all'
-            ? activeList
-            : filterState.curriculum === 'saved'
-              ? activeList.filter(b => savedIds.includes(String(b.id)))
-              : activeList.filter(b => matchesMaterialFilter(b, filterState));
+          const filtered = filterState.curriculum === 'saved'
+            ? activeList.filter(b => savedIds.includes(String(b.id)))
+            : activeList.filter(b => matchesMaterialFilter(b, filterState));
 
           if (filtered.length === 0) {
             const pathParts = [];
             if (filterState.curriculum !== 'all' && filterState.curriculum !== 'saved') pathParts.push(filterState.curriculum);
             if (filterState.grade && filterState.grade !== 'all' && filterState.grade !== 'All Levels') pathParts.push(filterState.grade);
             if (filterState.resourceType && filterState.resourceType !== 'all') pathParts.push(filterState.resourceType);
+            if (filterState.subject && filterState.subject !== 'all') pathParts.push(filterState.subject);
             const pathText = pathParts.length ? pathParts.join(' · ') : 'this selection';
             grid.innerHTML = `
               <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: #F8FAFC; border-radius: 20px; border: 1.5px dashed var(--border);">
